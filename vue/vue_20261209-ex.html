@@ -24,9 +24,16 @@
                     <hr>
 
                     <div class="form-check" v-for="(item, key) in menu">
-                        <input type="checkbox" name="" :id="key" class="form-check-input" :value="item.product">
+                        <input type="checkbox" name="" :id="key" class="form-check-input" :value="item"
+                            v-model="orderList">
                         <label :for="key" class="form-check-label"> {{ item.product }} </label>
                     </div>
+
+                    <div class="h2 text-bg-warning text-center py-3 fw-900 mt-3">點餐確認</div>
+
+                    <ul class="list-group">
+                        <li class="list-group-item" v-for="(item, key) in orderList">{{ key + 1 }} / {{ item.product }} $ {{ item.price }}</li>
+                    </ul>
                 </div>
 
             </div>
@@ -55,7 +62,8 @@
                             product: "蘋果派",
                             price: 40
                         },
-                    ]
+                    ],
+                    orderList: []
                 }
             }
         }
