@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuejs - 入門練習</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .box {
+            width: 180px;
+            height: 180px;
+            border: 2px solid #ccc;
+            transition: 1s transform ease-in-out;
+        }
+
+        .rotate45 {
+            transform: rotate(45deg);
+        }
+
+        .rotate60 {
+            transform: rotate(60deg);
+        }
+
+        .rotate150 {
+            transform: rotate(150deg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container py-5" id="app">
+        <div class="display-4 text-center fw-900">{{ title }}</div>
+
+        <!-- v-model -->
+        <div class="display-6 text-primary fw-900 mt-5">v-model</div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="mb-3">
+                    <label for="username" class="form-label">帳號</label>
+                    <input type="text" class="form-control" id="username" v-model="username">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">密碼</label>
+                    <input type="text" class="form-control" id="password" v-model="password">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <select name="" id="" class="form-select form-select-lg" v-model="city">
+                    <option value="">---選擇縣市名稱---</option>
+                    <option value="臺中市">臺中市</option>
+                    <option value="臺北市">臺北市</option>
+                    <option value="高雄市">高雄市</option>
+                </select>
+            </div>
+
+            <div class="h2">帳號: {{ username }}</div>
+            <div class="h2">密碼: {{ password }}</div>
+            <div class="h2">縣市名稱: {{ city }}</div>
+        </div>
+
+        <!-- v-bind -->
+        <div class="display-6 text-primary fw-900 mt-5 mb-3">v-bind ( : )</div>
+
+        <div class="row">
+            <div class="col-12">
+                <img :src="imgSrc" :class="className" alt="">
+                <img :src="imgSrc" :class="[className, className03]" alt="">
+
+                <hr>
+
+                <div class="form-check form-check-inline">
+                    <input type="checkbox" class="form-check-input" name="" id="flag01" v-model="flag01">
+                    <label for="flag01">響應式圖片</label>
+                </div>
+
+                <div class="form-check form-check-inline">
+                    <input type="checkbox" class="form-check-input" name="" id="flag02" v-model="flag02">
+                    <label for="flag02">陰影</label>
+                </div>
+
+                <div class="form-check form-check-inline">
+                    <input type="checkbox" class="form-check-input" name="" id="flag03" v-model="flag03">
+                    <label for="flag03">圖片圓角</label>
+                </div>
+
+                <img :src="imgSrc" :class="{'img-fluid' : flag01, 'shadow' : flag02, 'rounded' : flag03}" alt="">
+
+                <hr>
+                <!-- 使用select改變按鈕的顏色 -->
+
+                <div class="mb-3">
+                    <select name="" id="" class="form-select form-select-lg" v-model="btnColor">
+                        <option value="">---選擇按鈕顏色---</option>
+                        <option value="primary">藍色</option>
+                        <option value="success">綠色</option>
+                        <option value="danger">紅色</option>
+                    </select>
+                </div>
+
+                <a href="#" class="btn" :class="btnColor ? 'btn-' + btnColor : 'btn-secondary'">Submit</a>
+
+            </div>
+        </div>
+
+        <!-- v-for / v-if -->
+        <div class="display-6 text-primary fw-900 mt-5 mb-3">v-for and v-if</div>
+
+        <div class="row">
+            <div class="col-12">
+                <ul class="list-group">
+                    <template v-for="(item, key) in list">
+                        <li class="list-group-item" v-if="item.price > 100">
+                            {{ key + 1 }} / {{ item.product }}..... ${{ item.price }}
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+
+        <!-- v-on -->
+        <div class="display-6 text-primary fw-900 mt-5 mb-3">v-on ( @ )</div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="mb-3">
+                    <lab class="form-label">文字</lab>
+                    <input type="text" class="form-control" v-model="newText" @keyup.enter="reverseStr">
+                </div>
+                <div class="d-flex" style="gap: 10px;">
+                    <button class="btn btn-primary" @click.prevent="reverseStr">反轉文字</button>
+                    <button class="btn btn-warning" @click.prevent="upperStr">轉換大寫</button>
+                    <button class="btn btn-success" @click.prevent="lowerStr">轉換小寫</button>
+                </div>
+                <div class="h4 mt-3">反轉結果: <span class="text-danger h3">{{ reText }}</span></div>
+                <div class="h4 mt-3">轉換結果: <span class="text-danger h3">{{ switchText }}</span></div>
+
+            </div>
+
+            <hr class="my-3">
+
+            <div class="col-12 my-6">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link" @click.prevent="filterProduct('全部')"
+                            :class="{'active' : myLink == '全部'}">全部</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" @click.prevent="filterProduct('零食')"
+                            :class="{'active' : myLink == '零食'}">零食</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" @click.prevent="filterProduct('水果')"
+                            :class="{'active' : myLink == '水果'}">水果</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" @click.prevent="filterProduct('飲料')"
+                            :class="{'active' : myLink == '飲料'}">飲料</a>
+                    </li>
+                </ul>
+
+                <div>
+                    <ul class="list-group">
+                        <li class="list-group-item" v-for="(item, key) in filterList">{{ key + 1 }} / {{ item.name }} $ {{ item.price }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 動態綁定 Class -->
+        <div class="display-6 text-primary fw-900 mt-5 mb-3">動態綁定 Class</div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="box" :class="{'rotate45' : isRotate == 45, 'rotate60' : isRotate == 60, 'rotate150' : isRotate == 150}"></div>
+                <button class="btn btn-primary mt-5" @click="isRotate = 45">旋轉45度</button>
+                <button class="btn btn-primary mt-5" @click="isRotate = 60">旋轉60度</button>
+                <button class="btn btn-primary mt-5" @click="isRotate = 150">旋轉150度</button>
+            </div>
+        </div>
+
+        <!-- Computed -->
+        <div class="display-6 text-primary fw-900 mt-5 mb-3">Computed</div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="mb-3">
+                    <lab class="form-label">文字(Computed)</lab>
+                    <input type="text" class="form-control" v-model="computedText">
+                </div>
+                <div class="h4 mt-3">反轉文字: <span class="text-danger h3">{{ reverseText }}</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <script>
+        const App = {
+            data() {
+                return {
+                    title: "Vuejs - 入門練習",
+                    username: "",
+                    password: "",
+                    city: "",
+                    imgSrc: "../images/01-s.jpg",
+                    className: "img-fluid",
+                    className02: "shadow",
+                    className03: "rounded",
+                    flag01: false,
+                    flag02: false,
+                    flag03: false,
+                    btnColor: "",
+                    list: [
+                        {
+                            "category": "零食",
+                            "price": 50,
+                            "name": "洋芋片"
+                        },
+                        {
+                            "category": "零食",
+                            "price": 35,
+                            "name": "巧克力"
+                        },
+                        {
+                            "category": "水果",
+                            "price": 60,
+                            "name": "蘋果"
+                        },
+                        {
+                            "category": "水果",
+                            "price": 45,
+                            "name": "香蕉"
+                        },
+                        {
+                            "category": "飲料",
+                            "price": 35,
+                            "name": "珍珠奶茶"
+                        }
+                    ],
+                    newText: "",
+                    reText: "",
+                    switchText: "",
+                    myLink: "全部",
+                    filterList: [],
+                    isRotate: 0,
+                    computedText: ""
+                }
+            },
+            methods: {
+                reverseStr() {
+                    this.reText = this.newText.split('').reverse().join('');
+                },
+                upperStr() {
+                    this.switchText = this.newText.toUpperCase()
+                },
+                lowerStr() {
+                    this.switchText = this.newText.toLowerCase()
+                },
+                filterProduct(category) {
+                    this.myLink = category;
+
+                    if (category == '全部') this.filterList = this.list
+                    else {
+                        this.filterList = this.list.filter((item) => {
+                            return item.category == category;
+                        })
+                    }
+                }
+
+            }, 
+            computed: {
+                reverseText() {
+                    return this.computedText.split('').reverse().join('');
+                }
+            }
+        }
+
+        Vue.createApp(App).mount('#app')
+    </script>
+</body>
+
+</html>
