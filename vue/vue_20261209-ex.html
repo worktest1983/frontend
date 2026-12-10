@@ -16,24 +16,49 @@
         <div class="row-justify-content-center">
             <div class="col-md-6">
                 <div class="form-check">
-                    <input type="checkbox" name="" id="" class="form-check-input" v-model="checkM">
-                    <label for="" class="form-check-label">點麥當勞?</label>
+                    <input type="checkbox" name="" id="orderM" class="form-check-input" v-model="checkM">
+                    <label for="orderM" class="form-check-label">點麥當勞?</label>
                 </div>
 
                 <div v-if="checkM">
                     <hr>
 
-                    <div class="form-check" v-for="(item, key) in menu">
-                        <input type="checkbox" name="" :id="key" class="form-check-input" :value="item"
+                    <div class="form-check" v-for="(item, key) in menu_food">
+                        <input type="checkbox" name="" :id="'food_' + key" class="form-check-input" :value="item"
                             v-model="orderList">
-                        <label :for="key" class="form-check-label"> {{ item.product }} </label>
+                        <label :for="'food_' + key" class="form-check-label"> {{ item.product }} </label>
+                    </div>
+
+                    <div class="mt-3">
+                        <select class="form-select form-select-lg" v-model="selectM">
+                            <option :value="null" class="text-center">---請選擇飲料---</option>
+                            <option :value="item" v-for="item in menu_drink">
+                                {{ item.product }} ${{ item.price }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mt-3">
+                        <label for="" class="form-label">請選擇用餐方式</label>
+                        <div class="form-check" v-for="(item, key) in modelList">
+                            <input type="radio" class="form-input-check" :value="item" v-model="radioM" :id="'model_' + key">
+                            <label :for="'model_' + key" class="form-label px-2">{{ item.name }} ${{ item.price }}</label>
+                        </div>
                     </div>
 
                     <div class="h2 text-bg-warning text-center py-3 fw-900 mt-3">點餐確認</div>
 
                     <ul class="list-group">
-                        <li class="list-group-item" v-for="(item, key) in orderList">{{ key + 1 }} / {{ item.product }} $ {{ item.price }}</li>
+                        <li class="list-group-item" v-for="(item, key) in orderList">{{ key + 1 }} / {{ item.product }}
+                            $ {{ item.price }}</li>
+                        <li class="list-group-item" v-if="selectM">{{ selectM.product }} ${{ selectM.price }}</li>
+
+                        <li class="list-group-item" v-if="radioM">{{ radioM.name }} ${{ radioM.price }}</li>
                     </ul>
+
+                    <div class="h4 text-danger text-end fw-900">
+                        <span>總金額:</span><span>{{ totalPrice }}</span><span>元</span>
+                    </div>
                 </div>
 
             </div>
@@ -49,7 +74,7 @@
                 return {
                     title: "點餐練習題",
                     checkM: false,
-                    menu: [
+                    menu_food: [
                         {
                             product: "大麥克",
                             price: 70
@@ -63,7 +88,61 @@
                             price: 40
                         },
                     ],
-                    orderList: []
+                    orderList: [],
+                    menu_drink: [
+                        {
+                            product: "可口可樂（中）",
+                            price: 38
+                        },
+                        {
+                            product: "雪碧（中）",
+                            price: 38
+                        },
+                        {
+                            product: "冰無糖綠茶（中）",
+                            price: 38
+                        },
+                        {
+                            product: "冰經典美式咖啡（中）",
+                            price: 50
+                        },
+                        {
+                            product: "玉米湯（小）",
+                            price: 45
+                        }
+                    ],
+                    selectM: null,
+                    modelList: [
+                        {
+                            name: "內用",
+                            price: 0
+                        },
+                        {
+                            name: "外帶",
+                            price: 0
+                        },
+                        {
+                            name: "外送",
+                            price: 100
+                        }
+                    ], 
+                    radioM: null
+                }
+            },
+            computed: {
+                totalPrice() {
+                    // 餐點金額
+                    const foodTotal = this.orderList.reduce((total, item) => {
+                        return total + item.price;
+                    }, 0)
+
+                    // 飲料金額
+                    const drinkTotal = this.selectM ? this.selectM.price : 0;
+
+                    // 外送金額
+                    const modelTotal = this.radioM ? this.radioM.price : 0;
+
+                    return foodTotal + drinkTotal + modelTotal;
                 }
             }
         }
