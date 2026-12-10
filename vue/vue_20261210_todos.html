@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue - To Do List</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- Font Awsome -->
+    <link rel="stylesheet" href="../css/all.min.css">
+
+    <style>
+        .completed {
+            color: brown;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="display-2 text-center fw-bold">{{ title }}</div>
+        <div class="row">
+            <div class="col-12 py-5">
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="">代辦事項</span>
+                    <input type="text" class="form-control" v-model="newTodo" @keyup.enter="addTodo"
+                        @keyup.esc="newTodo = ''">
+                    <button class="btn btn-primary" @click.prevent="addTodo">新增</button>
+                </div>
+            </div>
+
+            <div class="card p-0" v-if="todos.length > 0">
+                <div class="card-header">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link" aria-current="page" href="#" :class="{'active': status === 'all'}"
+                                @click="status = 'all'">全部</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'active'}"
+                                @click="status = 'active'">進行中</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'completed'}"
+                                @click="status = 'completed'">已完成</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item" v-for="(item, key) in filterTodos">
+                            <div class="d-flex justify-content-between align-items-center" v-if="item.id != cacheItem.id">
+                                <div class="form-check">
+                                    <input type="checkbox" name="" id="" class="form-check-input"
+                                        v-model="item.completed">
+                                    <label for="" class="form-check-label"
+                                        :class="{'completed' : item.completed}" @dblclick="editTodo(item)">
+                                        {{ item.title }}
+                                    </label>
+                                </div>
+                                <i class="fa-solid fa-trash-can text-danger" role="button"
+                                    @click.prevent="delTodo(item)"></i>
+                            </div>
+
+                            <input type="text" class="form-control form-control-lg"
+                                v-if="item.id == cacheItem.id" v-model="cacheTitle"
+                                @keyup.enter="doneTodo(item)"
+                                @keyup.esc="cancelTodo">
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <span class="">還有 <span class="h3 text-danger fw-900">{{ unComplete }}</span> 筆任務未完成</span>
+                    <a href="#" class="text-decoration-none" @click.prevent="delAll">清除所有任務</a>
+                </div>
+            </div>
+
+            <div class="card p-0" v-else>
+                <div class="card-body bg-secondary text-white">
+                    目前沒有代辦事項
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const App = {
+            data() {
+                return {
+                    title: 'To Do List',
+                    todos: [
+                        {
+                            id: 1,
+                            title: "代辦事項01",
+                            completed: false,
+                        }
+                    ],
+                    newTodo: "",
+                    status: "all",
+                    cacheTitle: "",
+                    cacheItem: []
+                }
+            },
+            methods: {
+                addTodo() {
+                    const timestamp = Date.now();
+                    const title = this.newTodo.trim();
+
+                    if (!title) return;
+
+                    this.todos.push(
+                        {
+                            id: timestamp,
+                            title: title,
+                            completed: false
+                        }
+                    )
+
+                    this.newTodo = "";
+                },
+                delTodo(todo) {
+                    const removeIndex = this.todos.findIndex((item, index) => {
+                        return todo.id === item.id
+                    })
+
+                    this.todos.splice(removeIndex, 1);
+                },
+                delAll() {
+                    this.todos = [];
+                },
+                editTodo(d) {
+                    console.log(d.title);
+                    this.cacheTitle = d.title;
+                    this.cacheItem = d;
+                },
+                doneTodo(d) {
+                    d.title = this.cacheTitle;
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                },
+                cancelTodo() {
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                }
+            },
+            computed: {
+                unComplete() {
+                    return this.todos.filter((item) => {
+                        return item.completed == false;
+                    }).length;
+                },
+                filterTodos() {
+                    if (this.status == 'all') {
+                        return this.todos;
+                    } else if (this.status == 'active') {
+                        return this.todos.filter((item) => {
+                            return item.completed === false;
+                        })
+                    } else if (this.status == 'completed') {
+                        return this.todos.filter((item) => {
+                            return item.completed === true;
+                        })
+                    }
+                }
+            }
+        }
+
+        Vue.createApp(App).mount('#app')
+    </script>
+</body>
+
+</html>

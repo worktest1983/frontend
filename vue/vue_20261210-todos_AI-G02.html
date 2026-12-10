@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuejs - 入門練習</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- Font Awsome -->
+    <link rel="stylesheet" href="../css/all.min.css">
+    <style>
+        :root {
+            --bg-canvas: #f5f6f8;
+            --surface-white: #ffffff;
+            --surface-subtle: #f3f4f6;
+            --border-hairline: #eceef2;
+            --ink-primary: #111827;
+            --ink-secondary: #6b7280;
+            --ink-muted: #9ca3af;
+            --accent-black: #18181b;
+            --accent-black-hover: #27272a;
+            --danger-soft: #ef4444;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-canvas);
+            color: var(--ink-primary);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 3rem 1rem;
+        }
+
+        /* 現代極簡 App 容器卡片 */
+        #app.container {
+            max-width: 520px;
+            width: 100%;
+            background: var(--surface-white);
+            border-radius: 28px;
+            padding: 2.25rem 1.85rem 2rem;
+            box-shadow: 0 24px 60px -15px rgba(17, 24, 39, 0.07), 0 4px 16px -4px rgba(17, 24, 39, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* 標題：左對齊 App Header 風格 */
+        .display-2 {
+            font-size: 1.75rem !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.03em;
+            color: var(--ink-primary);
+            text-align: left !important;
+            margin-bottom: 1.35rem;
+            padding: 0 0.25rem;
+        }
+
+        .col-12.py-5 {
+            padding-top: 0 !important;
+            padding-bottom: 1.25rem !important;
+        }
+
+        /* 極簡淺灰圓角輸入列 */
+        .input-group {
+            background-color: var(--surface-subtle);
+            border-radius: 16px;
+            padding: 0.35rem;
+            border: 1.5px solid transparent;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-group:focus-within {
+            background-color: var(--surface-white);
+            border-color: var(--ink-primary);
+            box-shadow: 0 8px 20px -8px rgba(17, 24, 39, 0.12);
+        }
+
+        .input-group-text {
+            background: transparent !important;
+            border: none !important;
+            color: var(--ink-secondary) !important;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.55rem 0.75rem 0.55rem 0.95rem;
+        }
+
+        .form-control {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: var(--ink-primary);
+            font-size: 0.95rem;
+            padding: 0.55rem 0.5rem;
+        }
+
+        /* 雙擊編輯中的輸入框樣式 */
+        .list-group-item .form-control.form-control-lg {
+            background-color: var(--surface-subtle) !important;
+            border: 1.5px solid var(--ink-primary) !important;
+            border-radius: 12px !important;
+            font-size: 0.95rem !important;
+            font-weight: 450;
+            padding: 0.55rem 0.85rem !important;
+            color: var(--ink-primary);
+            box-shadow: 0 4px 12px -4px rgba(17, 24, 39, 0.08) !important;
+        }
+
+        /* 現代極簡純黑膠囊按鈕 */
+        .btn-primary {
+            background-color: var(--accent-black) !important;
+            border: none !important;
+            border-radius: 12px !important;
+            color: #ffffff !important;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 0.55rem 1.15rem;
+            letter-spacing: 0.01em;
+            transition: background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-black-hover) !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* 移除外層 Card 框線，融入白色畫布 */
+        .card {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* 分段膠囊式頁籤 (Segmented Control) */
+        .card-header {
+            background: transparent !important;
+            border-bottom: none !important;
+            padding: 0 0 1.15rem !important;
+        }
+
+        .nav-tabs {
+            background-color: var(--surface-subtle);
+            border-radius: 14px;
+            padding: 0.28rem;
+            border-bottom: none !important;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.25rem;
+        }
+
+        .nav-tabs .nav-item {
+            text-align: center;
+        }
+
+        .nav-tabs .nav-link {
+            border: none !important;
+            border-radius: 11px !important;
+            color: var(--ink-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.48rem 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--ink-primary);
+        }
+
+        .nav-tabs .nav-link.active {
+            background-color: var(--surface-white) !important;
+            color: var(--ink-primary) !important;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(17, 24, 39, 0.06);
+        }
+
+        /* 極簡無框清單與細線分隔 */
+        .card-body {
+            padding: 0 !important;
+        }
+
+        .list-group {
+            border-radius: 0;
+        }
+
+        .list-group-item {
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid var(--border-hairline) !important;
+            border-radius: 0 !important;
+            padding: 0.9rem 0.35rem !important;
+            transition: background-color 0.15s ease;
+        }
+
+        .list-group-item:last-child {
+            border-bottom: none !important;
+        }
+
+        /* 圓形極簡 Checkbox 與刪除線狀態 */
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 0;
+            padding-left: 0;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .form-check-input {
+            float: none !important;
+            margin: 0 !important;
+            width: 1.2rem;
+            height: 1.2rem;
+            border-radius: 50% !important;
+            border: 1.75px solid #d1d5db;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--accent-black) !important;
+            border-color: var(--accent-black) !important;
+        }
+
+        .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1) !important;
+            border-color: var(--accent-black);
+        }
+
+        .form-check-label {
+            font-size: 0.95rem;
+            font-weight: 450;
+            color: var(--ink-primary);
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1.4;
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .form-check-label.completed {
+            text-decoration: line-through;
+            color: var(--ink-muted);
+        }
+
+        /* 垃圾桶圖示：平時低調、懸停顯現紅色 */
+        .fa-trash-can {
+            color: #d1d5db !important;
+            font-size: 0.9rem;
+            padding: 0.45rem;
+            border-radius: 8px;
+            flex-shrink: 0;
+            transition: color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .list-group-item:hover .fa-trash-can {
+            color: var(--ink-secondary) !important;
+        }
+
+        .fa-trash-can:hover {
+            color: var(--danger-soft) !important;
+            background-color: rgba(239, 68, 68, 0.08);
+        }
+
+        /* 底部極簡統計資訊列 */
+        .card-footer {
+            background: transparent !important;
+            border-top: 1px solid var(--border-hairline) !important;
+            margin-top: 0.75rem;
+            padding: 1.1rem 0.25rem 0 !important;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--ink-secondary);
+        }
+
+        .card-footer .h3.text-danger {
+            font-size: 0.88rem !important;
+            font-weight: 700;
+            color: var(--ink-primary) !important;
+            background-color: var(--surface-subtle);
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            margin: 0 0.2rem;
+            vertical-align: baseline;
+        }
+
+        .card-footer a {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            transition: color 0.18s ease;
+        }
+
+        .card-footer a:hover {
+            color: var(--danger-soft);
+        }
+
+        /* 空狀態提示：覆蓋 bg-secondary text-white 改為極簡軟底 */
+        .card-body.bg-secondary.text-white {
+            background-color: var(--surface-subtle) !important;
+            color: var(--ink-muted) !important;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 2.25rem 1rem !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="display-2 text-center fw-bold">{{ title }}</div>
+        <div class="row">
+            <div class="col-12 py-5">
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="">代辦事項</span>
+                    <input type="text" class="form-control" v-model="newTodo" @keyup.enter="addTodo"
+                        @keyup.esc="newTodo = ''">
+                    <button class="btn btn-primary" @click.prevent="addTodo">新增</button>
+                </div>
+            </div>
+
+            <div class="card p-0" v-if="todos.length > 0">
+                <div class="card-header">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link" aria-current="page" href="#" :class="{'active': status === 'all'}"
+                                @click="status = 'all'">全部</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'active'}"
+                                @click="status = 'active'">進行中</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'completed'}"
+                                @click="status = 'completed'">已完成</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item" v-for="(item, key) in filterTodos">
+                            <div class="d-flex justify-content-between align-items-center" v-if="item.id != cacheItem.id">
+                                <div class="form-check">
+                                    <input type="checkbox" name="" id="" class="form-check-input"
+                                        v-model="item.completed">
+                                    <label for="" class="form-check-label"
+                                        :class="{'completed' : item.completed}" @dblclick="editTodo(item)">
+                                        {{ item.title }}
+                                    </label>
+                                </div>
+                                <i class="fa-solid fa-trash-can text-danger" role="button"
+                                    @click.prevent="delTodo(item)"></i>
+                            </div>
+
+                            <input type="text" class="form-control form-control-lg"
+                                v-if="item.id == cacheItem.id" v-model="cacheTitle"
+                                @keyup.enter="doneTodo(item)"
+                                @keyup.esc="cancelTodo">
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <span class="">還有 <span class="h3 text-danger fw-900">{{ unComplete }}</span> 筆任務未完成</span>
+                    <a href="#" class="text-decoration-none" @click.prevent="delAll">清除所有任務</a>
+                </div>
+            </div>
+
+            <div class="card p-0" v-else>
+                <div class="card-body bg-secondary text-white">
+                    目前沒有代辦事項
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const App = {
+            data() {
+                return {
+                    title: 'To Do List',
+                    todos: [
+                        {
+                            id: 1,
+                            title: "代辦事項01",
+                            completed: false,
+                        }
+                    ],
+                    newTodo: "",
+                    status: "all",
+                    cacheTitle: "",
+                    cacheItem: []
+                }
+            },
+            methods: {
+                addTodo() {
+                    const timestamp = Date.now();
+                    const title = this.newTodo.trim();
+
+                    if (!title) return;
+
+                    this.todos.push(
+                        {
+                            id: timestamp,
+                            title: title,
+                            completed: false
+                        }
+                    )
+
+                    this.newTodo = "";
+                },
+                delTodo(todo) {
+                    const removeIndex = this.todos.findIndex((item, index) => {
+                        return todo.id === item.id
+                    })
+
+                    this.todos.splice(removeIndex, 1);
+                },
+                delAll() {
+                    this.todos = [];
+                },
+                editTodo(d) {
+                    console.log(d.title);
+                    this.cacheTitle = d.title;
+                    this.cacheItem = d;
+                },
+                doneTodo(d) {
+                    d.title = this.cacheTitle;
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                },
+                cancelTodo() {
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                }
+            },
+            computed: {
+                unComplete() {
+                    return this.todos.filter((item) => {
+                        return item.completed == false;
+                    }).length;
+                },
+                filterTodos() {
+                    if (this.status == 'all') {
+                        return this.todos;
+                    } else if (this.status == 'active') {
+                        return this.todos.filter((item) => {
+                            return item.completed === false;
+                        })
+                    } else if (this.status == 'completed') {
+                        return this.todos.filter((item) => {
+                            return item.completed === true;
+                        })
+                    }
+                }
+            }
+        }
+
+        Vue.createApp(App).mount('#app')
+    </script>
+</body>
+
+</html>

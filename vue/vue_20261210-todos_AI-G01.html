@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue - To Do List</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <!-- Font Awsome -->
+    <link rel="stylesheet" href="../css/all.min.css">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            --surface: rgba(255, 255, 255, 0.92);
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: rgba(79, 70, 229, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --shadow-card: 0 20px 45px -15px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #app.container {
+            max-width: 720px;
+            padding-top: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .col-12.py-5 {
+            padding-top: 1.5rem !important;
+            padding-bottom: 1.5rem !important;
+        }
+
+        /* 現代膠囊式輸入列 */
+        .input-group {
+            background: var(--surface);
+            padding: 0.45rem;
+            border-radius: 1.15rem;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: rgba(79, 70, 229, 0.35);
+            box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.16);
+        }
+
+        .input-group-text {
+            background: var(--accent-soft) !important;
+            color: var(--accent) !important;
+            border: none !important;
+            border-radius: 0.8rem !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.65rem 1rem;
+        }
+
+        .form-control {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            font-size: 1rem;
+            padding-left: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #6366f1) !important;
+            border: none !important;
+            border-radius: 0.8rem !important;
+            padding: 0.65rem 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.55);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* 主卡片容器 */
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: 1.35rem !important;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        /* 分頁籤樣式 */
+        .card-header {
+            background: rgba(248, 250, 252, 0.85) !important;
+            border-bottom: 1px solid var(--border-subtle) !important;
+            padding: 0.75rem 1.25rem 0 !important;
+        }
+
+        .nav-tabs {
+            border-bottom: none !important;
+            gap: 0.35rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none !important;
+            border-radius: 0.75rem 0.75rem 0 0 !important;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.95rem;
+            padding: 0.65rem 1.15rem;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--text-main);
+            background-color: rgba(15, 23, 42, 0.03);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--accent) !important;
+            background-color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.03);
+        }
+
+        /* 任務列表 */
+        .card-body {
+            padding: 1.25rem !important;
+        }
+
+        .list-group {
+            gap: 0.65rem;
+        }
+
+        .list-group-item {
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: 0.9rem !important;
+            padding: 0.9rem 1.15rem !important;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 0.98rem;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .list-group-item:hover {
+            transform: translateY(-1px);
+            border-color: rgba(79, 70, 229, 0.25) !important;
+            box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        /* 底部統計列 */
+        .card-footer {
+            background: rgba(248, 250, 252, 0.9) !important;
+            border-top: 1px solid var(--border-subtle) !important;
+            padding: 0.95rem 1.35rem !important;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .card-footer .h3.text-danger {
+            font-size: 1.15rem !important;
+            color: #e11d48 !important;
+            background: rgba(225, 29, 72, 0.1);
+            padding: 0.15rem 0.5rem;
+            border-radius: 0.5rem;
+            margin: 0 0.25rem;
+            vertical-align: baseline;
+        }
+
+        .card-footer a {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 0.35rem 0.7rem;
+            border-radius: 0.6rem;
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .card-footer a:hover {
+            color: #e11d48;
+            background-color: rgba(225, 29, 72, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" class="container">
+        <div class="display-2 text-center fw-bold">{{ title }}</div>
+        <div class="row">
+            <div class="col-12 py-5">
+                <div class="input-group mb-3">
+                    <span class="input-group-text" id="">代辦事項</span>
+                    <input type="text" class="form-control" v-model="newTodo" @keyup.enter="addTodo"
+                        @keyup.esc="newTodo = ''">
+                    <button class="btn btn-primary" @click.prevent="addTodo">新增</button>
+                </div>
+            </div>
+
+            <div class="card p-0" v-if="todos.length > 0">
+                <div class="card-header">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link" aria-current="page" href="#" :class="{'active': status === 'all'}"
+                                @click="status = 'all'">全部</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'active'}"
+                                @click="status = 'active'">進行中</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" :class="{'active': status === 'completed'}"
+                                @click="status = 'completed'">已完成</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item" v-for="(item, key) in filterTodos">
+                            <div class="d-flex justify-content-between align-items-center" v-if="item.id != cacheItem.id">
+                                <div class="form-check">
+                                    <input type="checkbox" name="" id="" class="form-check-input"
+                                        v-model="item.completed">
+                                    <label for="" class="form-check-label"
+                                        :class="{'completed' : item.completed}" @dblclick="editTodo(item)">
+                                        {{ item.title }}
+                                    </label>
+                                </div>
+                                <i class="fa-solid fa-trash-can text-danger" role="button"
+                                    @click.prevent="delTodo(item)"></i>
+                            </div>
+
+                            <input type="text" class="form-control form-control-lg"
+                                v-if="item.id == cacheItem.id" v-model="cacheTitle"
+                                @keyup.enter="doneTodo(item)"
+                                @keyup.esc="cancelTodo">
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <span class="">還有 <span class="h3 text-danger fw-900">{{ unComplete }}</span> 筆任務未完成</span>
+                    <a href="#" class="text-decoration-none" @click.prevent="delAll">清除所有任務</a>
+                </div>
+            </div>
+
+            <div class="card p-0" v-else>
+                <div class="card-body bg-secondary text-white">
+                    目前沒有代辦事項
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+        const App = {
+            data() {
+                return {
+                    title: 'To Do List',
+                    todos: [
+                        {
+                            id: 1,
+                            title: "代辦事項01",
+                            completed: false,
+                        }
+                    ],
+                    newTodo: "",
+                    status: "all",
+                    cacheTitle: "",
+                    cacheItem: []
+                }
+            },
+            methods: {
+                addTodo() {
+                    const timestamp = Date.now();
+                    const title = this.newTodo.trim();
+
+                    if (!title) return;
+
+                    this.todos.push(
+                        {
+                            id: timestamp,
+                            title: title,
+                            completed: false
+                        }
+                    )
+
+                    this.newTodo = "";
+                },
+                delTodo(todo) {
+                    const removeIndex = this.todos.findIndex((item, index) => {
+                        return todo.id === item.id
+                    })
+
+                    this.todos.splice(removeIndex, 1);
+                },
+                delAll() {
+                    this.todos = [];
+                },
+                editTodo(d) {
+                    console.log(d.title);
+                    this.cacheTitle = d.title;
+                    this.cacheItem = d;
+                },
+                doneTodo(d) {
+                    d.title = this.cacheTitle;
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                },
+                cancelTodo() {
+                    this.cacheTitle = "";
+                    this.cacheItem = [];
+                }
+            },
+            computed: {
+                unComplete() {
+                    return this.todos.filter((item) => {
+                        return item.completed == false;
+                    }).length;
+                },
+                filterTodos() {
+                    if (this.status == 'all') {
+                        return this.todos;
+                    } else if (this.status == 'active') {
+                        return this.todos.filter((item) => {
+                            return item.completed === false;
+                        })
+                    } else if (this.status == 'completed') {
+                        return this.todos.filter((item) => {
+                            return item.completed === true;
+                        })
+                    }
+                }
+            }
+        }
+
+        Vue.createApp(App).mount('#app')
+    </script>
+</body>
+
+</html>
