@@ -15,11 +15,15 @@
             color: brown;
             text-decoration: line-through;
         }
+
+        [v-cloak] {
+            display: none;
+        }
     </style>
 </head>
 
 <body>
-    <div id="app">
+    <div id="app" v-cloak>
         <section id="s02" class="bg-dark">
             <div class="container">
                 <nav class="navbar navbar-expand-lg navbar-dark">
@@ -57,11 +61,22 @@
                                 </li>
                             </ul>
 
-                            <div>
+                            <div v-if="!isLogin">
                                 <button class="btn btn-warning mx-2" data-bs-toggle="modal"
                                     data-bs-target="#login">Login</button>
                                 <button class="btn btn-warning" data-bs-toggle="modal"
                                     data-bs-target="#register">Register</button>
+                            </div>
+
+                            <div v-else>
+                                <!-- <span class="badge"
+                                    :class="loginUser.role === 'admin' ? 'text-bg-danger' : 'text-bg-primary'">{{
+                                    loginUser.role }}</span> -->
+                                <span class="text-warning fw-bold me-3">
+                                    <i class="fa-regular fa-user"></i> {{ loginUser.username }}
+                                </span>
+                                <button class="btn btn-danger">Logout <i
+                                        class="fa-solid fa-right-from-bracket"></i></button>
                             </div>
                         </div>
                     </div>
@@ -277,10 +292,36 @@
     </div>
 
     <script src="../js/bootstrap.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
+    <script src="../js/vue.global.js"></script>
+    <script src="../js/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+
+        function setCookie(cname, cvalue, exdays) {
+            const d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            let expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+        }
+
+        function getCookie(cname) {
+            let name = cname + "=";
+            let decodedCookie = decodeURIComponent(document.cookie);
+            let ca = decodedCookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        }
+
+
         const App = {
             data() {
                 return {
@@ -298,7 +339,9 @@
                     cacheItem: [],
                     login_username: "",
                     login_password: "",
-                    apiUrl: "http://192.168.10.18:8083"
+                    apiUrl: "http://192.168.10.18:8083",
+                    isLogin: localStorage.getItem("t") ? true : false,
+                    loginUser: localStorage.getItem("username") || {}
                 }
             },
             methods: {
@@ -343,16 +386,90 @@
                     this.cacheItem = [];
                 },
                 login() {
+                    const _this = this;
                     const loginData = {
-                        userName: this.login_username,
+                        username: this.login_username,
                         password: this.login_password
                     }
+
                     axios.post(`${this.apiUrl}/member/login`, loginData)
-                        .then(function (response) {
-                            console.log(response);
+                        .then(function (res) {
+                            console.log(res);
+
+                            // 取得登入的憑證
+                            const token = res.data.members.token
+
+                            if (!token) {
+                                Swal.fire({
+                                    title: "未取得憑證",
+                                    text: "登入失敗，未取得憑證",
+                                    icon: "error"
+                                });
+                                return
+                            }
+
+                            // 儲存到cookie
+                            // setCookie("t", token, 7);
+
+                            // 儲存到localStorage
+                            localStorage.setItem("t", token);
+
+                            // 關閉modal
+                            bootstrap.Modal.getInstance(document.getElementById("login")).hide();
+
+                            Swal.fire({
+                                title: "登入成功",
+                                icon: "success"
+                            });
+
+                            _this.login_username = "";
+                            _this.login_password = "";
+
+                            _this.isLogin = true;
+
+                            _this.loginUser = res.data.members;
+
+
                         })
                         .catch(function (error) {
                             console.log(error);
+                        })
+                        .finally(function () {
+                            // always executed
+                        });
+                },
+                checkLogin() {
+                    const _this = this;
+
+                    // const token = getCookie("t");
+                    const token = localStorage.getItem("t");
+
+                    if (!token) return;
+
+                    axios.get(`${this.apiUrl}/member/checkToken`, {
+                        headers: {
+                            'Auth-Token': token,
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                        .then(res => {
+                            console.log('checkLogin', res);
+                            _this.loginUser = res.data.user;
+                        })
+                        .catch(function (e) {
+                            console.log(e);
+                            if (e.response.status === 401) {
+                                _this.isLogin = false;
+                                _this.loginUser = {};
+                                setCookie("t", "", -1);
+                                localStorage.removeItem("t");
+
+                                Swal.fire({
+                                    title: "Error",
+                                    text: "登入狀態失效，請重新登入",
+                                    icon: "error"
+                                })
+                            }
                         })
                         .finally(function () {
                             // always executed
@@ -378,6 +495,9 @@
                         })
                     }
                 }
+            },
+            mounted() {
+                this.checkLogin();
             }
         }
 

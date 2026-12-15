@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="data:," />
+  <title>Vue - To Do List</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      color-scheme: light;
+      --bg:#FAF7F0;
+      --bg-soft:#F3EEE2;
+      --paper:#FFFDF8;
+      --paper-2:#F7F2E7;
+      --ink:#3F3A33;
+      --muted:#7A7264;
+      --faint:#A89E8E;
+      --sage:#7D9B76;
+      --sage-deep:#5F7F5A;
+      --sage-dark:#4C6849;
+      --sage-soft:#E7EEE1;
+      --sage-pale:#F0F4EA;
+      --wood:#C9A87C;
+      --wood-soft:#F1E7D7;
+      --clay:#BC7A5E;
+      --clay-soft:#F6E9E1;
+      --danger:#B15A44;
+      --line:#E5DCCB;
+      --line-soft:#EDE5D5;
+      --shadow:0 2px 6px rgba(96,84,64,.05), 0 14px 34px -22px rgba(96,84,64,.28);
+      --shadow-sm:0 1px 3px rgba(96,84,64,.05), 0 8px 20px -16px rgba(96,84,64,.30);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--ink);
+      font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-weight:400; line-height:1.65; letter-spacing:.01em;
+      background-color:var(--bg);
+      background-image:radial-gradient(circle, rgba(125,155,118,.13) 1px, transparent 1.1px);
+      background-size:26px 26px;
+      min-height:100vh;
+      padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    }
+    [v-cloak]{display:none!important}
+    button,a,input,select,summary{min-height:40px}
+    ::selection{background:var(--sage-soft);color:var(--sage-dark)}
+    .completed{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--sage)}
+
+    /* ---------- Navbar：淺色紙感 ---------- */
+    .app-nav{
+      position:sticky; top:0; z-index:1030;
+      background:rgba(250,247,240,.92);
+      -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .app-nav .navbar{--bs-navbar-padding-y:.7rem}
+    .brand-mark{
+      width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+      color:var(--sage-dark);font-size:1.1rem;
+      background:var(--sage-soft);border:1px solid #D8E2CF;
+    }
+    .brand-text{color:var(--ink);font-family:"Noto Serif TC","Noto Sans TC",serif;font-weight:700;font-size:1.08rem;letter-spacing:.03em;line-height:1.15}
+    .brand-sub{color:var(--faint);font-size:.64rem;font-weight:500;letter-spacing:.22em}
+    .app-nav .nav-link{color:var(--muted);font-weight:500;border-radius:999px;padding:.42rem .95rem!important;transition:background .2s,color .2s}
+    .app-nav .nav-link:hover,.app-nav .nav-link:focus{color:var(--sage-dark);background:var(--sage-pale)}
+    .app-nav .nav-link.active{color:var(--sage-dark);background:var(--sage-soft);font-weight:700}
+    .app-nav .nav-link.disabled{color:#C6BCA8}
+    .app-nav .dropdown-menu{border:1px solid var(--line);border-radius:14px;padding:.4rem;box-shadow:var(--shadow);background:var(--paper)}
+    .app-nav .dropdown-item{border-radius:9px;padding:.5rem .8rem;color:var(--ink);font-weight:500}
+    .app-nav .dropdown-item:hover,.app-nav .dropdown-item:focus{background:var(--sage-pale);color:var(--sage-dark)}
+    .app-nav .dropdown-divider{border-top-color:var(--line-soft)}
+    .navbar-toggler{border:1px solid var(--line);border-radius:11px;padding:.35rem .6rem;background:var(--paper)}
+    .navbar-toggler:focus{box-shadow:0 0 0 .2rem rgba(125,155,118,.30)}
+    .btn-nav-login{
+      border:1px solid var(--sage-deep);color:#fff;font-weight:700;border-radius:999px;padding:.48rem 1.3rem;
+      background:var(--sage-deep);transition:background .2s;
+    }
+    .btn-nav-login:hover,.btn-nav-login:focus{background:var(--sage-dark);color:#fff}
+    .btn-nav-register{
+      border:1px solid var(--sage);color:var(--sage-dark);font-weight:700;border-radius:999px;padding:.48rem 1.3rem;background:transparent;transition:background .2s;
+    }
+    .btn-nav-register:hover,.btn-nav-register:focus{background:var(--sage-pale);color:var(--sage-dark)}
+    .user-chip{
+      display:inline-flex;align-items:center;gap:.5rem;color:var(--sage-dark);font-weight:700;
+      background:var(--sage-pale);border:1px solid #D8E2CF;
+      border-radius:999px;padding:.42rem 1rem;min-height:40px;
+    }
+    .btn-logout{border:1px solid #DDBBA9;color:var(--danger);font-weight:700;border-radius:999px;padding:.48rem 1.2rem;background:transparent;transition:background .2s}
+    .btn-logout:hover,.btn-logout:focus{background:var(--clay-soft);color:var(--danger)}
+
+    /* ---------- 主內容 ---------- */
+    .wrap{max-width:820px;margin-inline:auto;padding:3.4rem 1.15rem 4.5rem}
+    .hero{margin-bottom:2.1rem}
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:700;letter-spacing:.14em;
+      color:var(--sage-dark);background:var(--sage-soft);
+      border:1px dashed #B9CBAE;
+      padding:.32rem .95rem;border-radius:4px;margin-bottom:1.05rem;
+      transform:rotate(-1.2deg);
+    }
+    .hero h1{
+      font-family:"Noto Serif TC","Noto Sans TC",serif;font-weight:700;
+      font-size:clamp(2.35rem,6vw,3.35rem);letter-spacing:.02em;line-height:1.2;
+      color:var(--ink);margin:0 0 .65rem;
+    }
+    .hero h1::after{
+      content:"";display:block;width:56px;height:3px;border-radius:99px;
+      background:var(--sage);margin-top:1rem;
+    }
+    .hero p{color:var(--muted);font-size:1rem;margin:0}
+    .hero .hint{font-size:.85rem;color:var(--faint);margin-top:.4rem}
+
+    /* 統計卡 */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-bottom:1rem}
+    .stat{
+      text-align:left;border:1px solid var(--line);background:var(--paper);
+      border-radius:16px;padding:1rem 1.15rem;box-shadow:var(--shadow-sm);
+      cursor:pointer;transition:border-color .2s,background .2s;width:100%;color:var(--ink);
+    }
+    .stat:hover{border-color:#CBD8BF;background:#FFFefa}
+    .stat.is-active{border-color:var(--sage);background:var(--sage-pale);box-shadow:inset 0 0 0 1px var(--sage)}
+    .stat .icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;margin-bottom:.6rem}
+    .stat .num{font-family:"Noto Serif TC",serif;font-size:1.8rem;font-weight:700;line-height:1;color:var(--ink)}
+    .stat .label{color:var(--muted);font-size:.86rem;font-weight:500;margin-top:.35rem}
+    .icon-all{background:var(--sage-soft);color:var(--sage-dark)}
+    .icon-active{background:var(--wood-soft);color:#9A7B4F}
+    .icon-done{background:var(--clay-soft);color:var(--clay)}
+
+    /* 進度 */
+    .progress-card{
+      border:1px solid var(--line);background:var(--paper);border-radius:16px;
+      padding:1rem 1.2rem 1.1rem;box-shadow:var(--shadow-sm);margin-bottom:1.6rem;
+    }
+    .progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.6rem}
+    .progress-head .t{font-weight:700;color:var(--ink)}
+    .progress-head .t i{color:var(--sage)}
+    .progress-head .pct{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.3rem;color:var(--sage-deep)}
+    .track{height:8px;border-radius:999px;background:var(--sage-soft);overflow:hidden}
+    .fill{height:100%;border-radius:999px;background:var(--sage);transition:width .55s cubic-bezier(.22,1,.36,1)}
+    .progress-note{color:var(--muted);font-size:.86rem;margin-top:.55rem}
+
+    /* 待辦面板：手帳紙頁 */
+    .panel{
+      position:relative;
+      border:1px solid var(--line);background:var(--paper);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:1.7rem 1.5rem 1.4rem;
+    }
+    .panel::before{
+      content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-1.5deg);
+      width:118px;height:22px;border-radius:2px;
+      background:repeating-linear-gradient(45deg, rgba(125,155,118,.34) 0 8px, rgba(125,155,118,.24) 8px 16px);
+      border-left:1px dashed rgba(95,127,90,.35);border-right:1px dashed rgba(95,127,90,.35);
+      opacity:.85;pointer-events:none;
+    }
+    .add-row{display:flex;gap:.65rem;margin-bottom:1.3rem}
+    .add-field{position:relative;flex:1}
+    .add-field i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--faint);font-size:.92rem}
+    .add-field input{
+      width:100%;height:52px;border-radius:13px;border:1px solid var(--line);
+      background:#FFFefa;color:var(--ink);padding:0 1.1rem 0 2.65rem;font-size:1rem;outline:none;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .add-field input::placeholder{color:var(--faint)}
+    .add-field input:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(125,155,118,.20)}
+    .btn-add{
+      height:52px;border:1px solid var(--sage-deep);border-radius:13px;color:#fff;font-weight:700;font-size:1rem;
+      padding:0 1.6rem;white-space:nowrap;background:var(--sage-deep);transition:background .2s;
+    }
+    .btn-add:hover,.btn-add:focus{background:var(--sage-dark);color:#fff}
+
+    /* 篩選 */
+    .tabs{
+      display:flex;gap:.3rem;background:var(--paper-2);border:1px solid var(--line-soft);
+      border-radius:999px;padding:.3rem;margin-bottom:.6rem;
+    }
+    .tabs button{
+      flex:1;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:500;
+      border-radius:999px;padding:.5rem .5rem;transition:background .2s,color .2s;font-size:.95rem;
+      display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+    }
+    .tabs button:hover{color:var(--sage-dark)}
+    .tabs button.active{color:var(--sage-dark);font-weight:700;background:var(--paper);border-color:var(--line);box-shadow:var(--shadow-sm)}
+    .tabs .count{font-size:.74rem;font-weight:700;line-height:1;padding:.26rem .5rem;border-radius:999px;background:var(--sage-soft);color:var(--sage-dark)}
+    .tabs button.active .count{background:var(--sage);color:#fff}
+
+    /* 任務列：筆記本橫線 */
+    .todo-list{list-style:none;margin:0;padding:0}
+    .todo{
+      display:flex;align-items:center;gap:.85rem;
+      border-bottom:1px dashed var(--line);
+      padding:.8rem .35rem;transition:background .2s;border-radius:6px;
+    }
+    .todo:hover{background:var(--sage-pale)}
+    .todo.is-done .todo-title{color:var(--faint)}
+    .todo-check{
+      appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;min-height:26px;margin:0;cursor:pointer;
+      border-radius:50%;border:1.5px solid #B9CBAE;background:#FFFefa;transition:background .2s,border-color .2s;position:relative;
+    }
+    .todo-check:hover{border-color:var(--sage)}
+    .todo-check:checked{border-color:var(--sage-deep);background:var(--sage-deep)}
+    .todo-check:checked::after{
+      content:"";position:absolute;inset:0;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat;
+    }
+    .todo-check:focus-visible{outline:3px solid rgba(125,155,118,.35);outline-offset:2px}
+    .todo-title{flex:1;min-width:0;font-weight:500;font-size:1.02rem;overflow-wrap:anywhere;cursor:text;padding:.3rem 0}
+    .icon-btn{
+      flex:none;width:40px;height:40px;border-radius:11px;border:1px solid transparent;background:transparent;
+      display:grid;place-items:center;transition:background .2s,color .2s;font-size:.92rem;
+    }
+    .btn-edit{color:var(--faint)}
+    .btn-edit:hover{color:var(--sage-dark);background:var(--sage-soft)}
+    .btn-del{color:#C99B84}
+    .btn-del:hover{color:var(--danger);background:var(--clay-soft)}
+    .edit-input{
+      flex:1;width:100%;height:46px;border-radius:11px;border:1px solid var(--sage);
+      background:#FFFefa;color:var(--ink);padding:0 1rem;font-size:1rem;outline:none;
+      box-shadow:0 0 0 3px rgba(125,155,118,.20);
+    }
+    .edit-actions{display:flex;gap:.45rem;flex:none}
+    .btn-save{border:1px solid var(--sage-deep);border-radius:11px;color:#fff;font-weight:700;padding:0 1rem;height:42px;background:var(--sage-deep);transition:background .2s}
+    .btn-save:hover{background:var(--sage-dark)}
+    .btn-cancel{border:1px solid var(--line);border-radius:11px;color:var(--muted);font-weight:500;padding:0 1rem;height:42px;background:transparent;transition:background .2s}
+    .btn-cancel:hover{background:var(--paper-2)}
+
+    .panel-foot{
+      display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;align-items:center;
+      margin-top:1.15rem;padding-top:1rem;
+    }
+    .remain{color:var(--muted);font-weight:500}
+    .remain b{font-family:"Noto Serif TC",serif;font-size:1.4rem;color:var(--clay);padding:0 .15rem}
+    .btn-clear{
+      border:0;background:transparent;color:var(--muted);font-weight:500;border-radius:999px;
+      padding:.5rem 1rem;transition:background .2s,color .2s;display:inline-flex;align-items:center;gap:.45rem;
+    }
+    .btn-clear:hover{background:var(--clay-soft);color:var(--danger)}
+    .btn-clear:disabled{color:var(--faint);cursor:not-allowed;background:transparent}
+
+    .empty{text-align:center;padding:2.4rem 1.2rem 2rem}
+    .empty .art{
+      width:78px;height:78px;margin:0 auto 1rem;border-radius:50%;display:grid;place-items:center;
+      font-size:1.9rem;color:var(--sage-deep);
+      background:var(--sage-pale);border:1px dashed #B9CBAE;
+    }
+    .empty h2{font-family:"Noto Serif TC",serif;font-size:1.25rem;font-weight:700;margin:0 0 .45rem}
+    .empty p{color:var(--muted);margin:0}
+
+    .foot-note{text-align:center;color:var(--faint);font-size:.85rem;margin-top:1.7rem;letter-spacing:.06em}
+    .foot-note::before,.foot-note::after{content:"—";margin:0 .6rem;color:#D8CDB6}
+
+    /* ---------- Modal ---------- */
+    .modal-content{
+      border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);
+      box-shadow:var(--shadow);overflow:hidden;
+    }
+    .modal-header{border-bottom:0;padding:1.6rem 1.8rem .4rem;align-items:flex-start}
+    .modal-body{padding:1rem 1.8rem 1.2rem}
+    .modal-footer{border-top:1px solid var(--line-soft);padding:1.05rem 1.8rem 1.45rem;gap:.8rem;flex-wrap:wrap}
+    .modal-icon{
+      width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+      color:var(--sage-dark);font-size:1.3rem;
+      background:var(--sage-soft);border:1px dashed #B9CBAE;margin-bottom:.85rem;
+    }
+    .modal-title{font-family:"Noto Serif TC","Noto Sans TC",serif;font-weight:700;font-size:1.5rem;line-height:1.25}
+    .modal-sub{color:var(--muted);font-size:.9rem;margin-top:.3rem}
+    .btn-close{min-height:40px;min-width:40px;border-radius:11px;background-color:var(--paper-2)}
+    .form-label{font-weight:700;font-size:.92rem;margin-bottom:.45rem;color:var(--ink)}
+    .field{position:relative}
+    .field>i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--faint);z-index:2;font-size:.92rem}
+    .field .form-control{
+      height:52px;border-radius:12px;border:1px solid var(--line);
+      background:#FFFefa;color:var(--ink);padding-left:2.65rem;font-size:1rem;
+    }
+    .field .form-control::placeholder{color:var(--faint)}
+    .field .form-control:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(125,155,118,.20);background:#FFFefa;color:var(--ink)}
+    .field .form-control.is-valid{border-color:var(--sage);background-image:none}
+    .field .form-control.is-invalid{border-color:var(--danger);background-image:none}
+    .valid-feedback{color:var(--sage-deep);font-weight:500}
+    .invalid-feedback{color:var(--danger);font-weight:500}
+    .btn-primary-grad,.btn-amber{
+      border:1px solid var(--sage-deep);border-radius:999px;color:#fff;font-weight:700;padding:.62rem 1.8rem;
+      background:var(--sage-deep);transition:background .2s;
+    }
+    .btn-primary-grad:hover,.btn-amber:hover,.btn-primary-grad:focus,.btn-amber:focus{background:var(--sage-dark);color:#fff}
+    .btn-ghost{
+      border:1px solid var(--line);border-radius:999px;color:var(--muted);font-weight:700;
+      padding:.62rem 1.5rem;background:transparent;transition:background .2s,color .2s;
+    }
+    .btn-ghost:hover{background:var(--paper-2);color:var(--ink)}
+    .switch-link{color:var(--sage-deep);font-weight:700;text-decoration:none;padding:.5rem .25rem;display:inline-block}
+    .switch-link:hover{text-decoration:underline;color:var(--sage-dark)}
+    .terms{
+      height:350px;overflow:auto;border:1px solid var(--line-soft);border-radius:14px;
+      background:var(--paper-2);padding:1.15rem 1.25rem;color:var(--muted);
+      font-size:.9rem;line-height:1.8;scrollbar-width:thin;
+    }
+    .terms h3{font-family:"Noto Serif TC",serif;color:var(--ink);font-size:1.2rem;font-weight:700;margin:0 0 .8rem}
+    .terms p{margin:0 0 .85rem}
+    .terms b{color:var(--ink)}
+    .agree{
+      display:flex;align-items:center;gap:.7rem;margin-top:1rem;border:1px solid var(--line-soft);
+      border-radius:14px;padding:.8rem 1rem;background:var(--sage-pale);cursor:pointer;font-weight:700;
+    }
+    .agree .form-check-input{width:2.6em;height:1.45em;margin:0;cursor:pointer;flex:none}
+    .agree .form-check-input:checked{background-color:var(--sage-deep);border-color:var(--sage-deep)}
+    .agree .form-check-input:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(125,155,118,.25)}
+    .agree small{display:block;color:var(--muted);font-weight:400}
+
+    /* SweetAlert 同步配色 */
+    .swal2-popup{background:var(--paper)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:18px!important;box-shadow:var(--shadow)!important;font-family:"Noto Sans TC",sans-serif!important}
+    .swal2-title{font-family:"Noto Serif TC",serif!important;font-weight:700!important}
+    .swal2-confirm{background:var(--sage-deep)!important;border-radius:999px!important;box-shadow:none!important}
+    .swal2-confirm:focus{box-shadow:0 0 0 3px rgba(125,155,118,.35)!important}
+
+    @media (max-width:640px){
+      .wrap{padding:2.3rem .95rem 3.5rem}
+      .panel{padding:1.45rem 1.05rem 1.15rem}
+      .stats{gap:.55rem}
+      .stat{padding:.85rem .8rem;border-radius:14px}
+      .stat .num{font-size:1.45rem}
+      .stat .icon{width:32px;height:32px;margin-bottom:.45rem}
+      .add-row{gap:.5rem}
+      .btn-add{padding:0 1.15rem}
+      .tabs button{font-size:.9rem;gap:.3rem}
+      .modal-header,.modal-body,.modal-footer{padding-left:1.2rem;padding-right:1.2rem}
+      .terms{height:210px}
+      .todo{padding:.7rem .2rem;gap:.65rem}
+      .icon-btn{width:40px;height:40px}
+    }
+    .boot{min-height:70vh;display:grid;place-items:center;text-align:center;padding:2rem 1.2rem}
+    .boot .card{
+      border:1px solid var(--line);background:var(--paper);border-radius:18px;
+      box-shadow:var(--shadow);padding:2.2rem 2.4rem;max-width:420px;
+    }
+    .boot .spinner{
+      width:44px;height:44px;margin:0 auto 1.1rem;border-radius:50%;
+      border:3px solid var(--sage-soft);border-top-color:var(--sage-deep);
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .boot h2{font-family:"Noto Serif TC",serif;font-size:1.3rem;font-weight:700;margin:0 0 .45rem}
+    .boot p{color:var(--muted);margin:0}
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{transition:none!important;animation:none!important}
+      html{scroll-behavior:auto}
+    }
+  </style>
+</head>
+<body>
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="card">
+    <div class="spinner" id="bootSpinner"></div>
+    <h2 id="bootTitle">To Do List 載入中</h2>
+    <p id="bootText">正在準備你的待辦清單，請稍候。</p>
+  </div>
+</div>
+<div id="app" v-cloak>
+
+  <!-- ===== Navbar ===== -->
+  <header class="app-nav">
+    <div class="container">
+      <nav class="navbar navbar-expand-lg" aria-label="主導覽">
+        <div class="container-fluid px-0">
+          <a class="navbar-brand d-flex align-items-center gap-2" href="#" @click.prevent>
+            <span class="brand-mark"><i class="fa-brands fa-connectdevelop"></i></span>
+            <span>
+              <span class="brand-text d-block">To Do List</span>
+              <span class="brand-sub d-block">VUE WORKSPACE</span>
+            </span>
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                  aria-expanded="false" aria-label="切換導覽選單">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+              <li class="nav-item"><a class="nav-link active" aria-current="page" href="#" @click.prevent>Home</a></li>
+              <li class="nav-item"><a class="nav-link" href="#" @click.prevent>Link</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Dropdown</a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" @click.prevent>Action</a></li>
+                  <li><a class="dropdown-item" href="#" @click.prevent>Another action</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" @click.prevent>Something else here</a></li>
+                </ul>
+              </li>
+              <li class="nav-item"><a class="nav-link disabled" aria-disabled="true">Disabled</a></li>
+            </ul>
+
+            <div v-if="!isLogin" class="d-flex flex-wrap gap-2 py-2 py-lg-0">
+              <button type="button" class="btn-nav-login" data-bs-toggle="modal" data-bs-target="#login">Login</button>
+              <button type="button" class="btn-nav-register" data-bs-toggle="modal" data-bs-target="#register">Register</button>
+            </div>
+            <div v-else class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
+              <span class="user-chip"><i class="fa-regular fa-user"></i>{{ loginUser.username || '會員' }}</span>
+              <button type="button" class="btn-logout" @click="logout">Logout <i class="fa-solid fa-right-from-bracket ms-1"></i></button>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== Login Modal ===== -->
+  <div class="modal fade" tabindex="-1" id="login" aria-labelledby="loginTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div class="modal-icon"><i class="fa-regular fa-circle-user"></i></div>
+            <h5 class="modal-title" id="loginTitle">歡迎回來</h5>
+            <p class="modal-sub">登入後即可繼續使用你的待辦清單。</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <form @submit.prevent="login">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="login-username" class="form-label">帳號</label>
+              <div class="field">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" class="form-control" id="login-username" maxlength="8"
+                       autocomplete="username" placeholder="請輸入帳號" v-model="login_username">
+              </div>
+            </div>
+            <div class="mb-1">
+              <label for="login-password" class="form-label">密碼</label>
+              <div class="field">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" class="form-control" id="login-password" maxlength="16"
+                       autocomplete="current-password" placeholder="請輸入密碼" v-model="login_password">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between">
+            <a href="#" class="switch-link" data-bs-toggle="modal" data-bs-target="#register">尚未有帳號？前往 Register</a>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn-ghost" data-bs-toggle="modal" data-bs-target="#register">Register</button>
+              <button type="submit" class="btn-amber">Login</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Register Modal ===== -->
+  <div class="modal fade" tabindex="-1" id="register" aria-labelledby="registerTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div class="modal-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <h5 class="modal-title" id="registerTitle">建立帳號</h5>
+            <p class="modal-sub">閱讀會員條款並填寫資料，即可完成註冊。</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-4">
+            <!-- 左：條款 -->
+            <div class="col-12 col-lg-6">
+              <div class="terms" tabindex="0" aria-label="會員條款與協議">
+                <h3>會員條款與協議</h3>
+                <p><b>1. 服務接受與條款修改</b><br>明確指出使用者註冊或開始使用服務時，即代表同意本條款。保留未來修改條款的權利，並說明會如何通知用戶（如公告、Email）。</p>
+                <p><b>2. 會員註冊與帳號安全</b><br>要求用戶提供真實、正確且完整的個人資料。規範帳號密碼的保管責任（用戶需自行負責，不可轉借他人）。若發現帳號遭盜用，用戶應立即通知平台。</p>
+                <p><b>3. 隱私權保護</b><br>簡述平台如何收集、處理及利用個人資料。直接附上獨立的《隱私權政策》（Privacy Policy）連結。</p>
+                <p><b>4. 使用者守則與禁止行為（核心規範）</b><br>禁止違法行為：不得散布色情、暴力、詐騙或侵害他人名譽之內容。禁止侵害智慧財產權：不得未經授權使用他人的商標、著作。禁止惡意破壞：不得使用外掛、病毒、爬蟲或干擾系統正常運作。</p>
+                <p><b>5. 智慧財產權歸屬</b><br>明定平台上的所有內容（文字、圖片、程式碼）均屬平台或權利人所有。用戶發布的內容，需授權平台在合理範圍內使用（如宣傳、重製）。</p>
+                <p><b>6. 服務中斷與免責聲明</b><br>說明系統維護、天災或不可抗力因素導致服務中斷時，平台不負賠償責任。「現況提供」原則：平台不保證服務完全無瑕疵、無病毒或永不中斷。</p>
+                <p><b>7. 違規處理與帳號終止</b><br>平台有權不經通知，直接刪除違規內容或暫停／終止會員資格。</p>
+                <p><b>8. 準據法與管轄法院</b><br>明定條款的解釋以特定法律為準據法（例如：中華民國法律）。若發生訴訟，指定第一審管轄法院（例如：臺灣臺北地方法院）。</p>
+              </div>
+              <label class="agree" for="agreeTerms">
+                <input type="checkbox" id="agreeTerms" class="form-check-input" role="switch" v-model="registerForm.agree">
+                <span>我同意會員條款與協議<small>勾選後才能送出註冊資料</small></span>
+              </label>
+            </div>
+
+            <!-- 右：表單 -->
+            <div class="col-12 col-lg-6">
+              <div class="mb-3">
+                <label for="register-username" class="form-label">帳號</label>
+                <div class="field">
+                  <i class="fa-regular fa-user"></i>
+                  <input type="text" class="form-control" id="register-username" placeholder="輸入 2～8 字元"
+                         autocomplete="username" v-model="registerForm.username"
+                         :class="fieldClass('username')" @input="touch('username')">
+                </div>
+                <div class="valid-feedback" :class="{'d-block': touched.username && valid.username}">符合規定</div>
+                <div class="invalid-feedback" :class="{'d-block': touched.username && !valid.username}">帳號格式為 2～8 位數</div>
+              </div>
+              <div class="mb-3">
+                <label for="register-password" class="form-label">密碼</label>
+                <div class="field">
+                  <i class="fa-solid fa-lock"></i>
+                  <input type="password" class="form-control" id="register-password"
+                         placeholder="密碼長度 8～16，至少一個英文字母及一個數字"
+                         autocomplete="new-password" v-model="registerForm.password"
+                         :class="fieldClass('password')" @input="touch('password')">
+                </div>
+                <div class="valid-feedback" :class="{'d-block': touched.password && valid.password}">符合規定</div>
+                <div class="invalid-feedback" :class="{'d-block': touched.password && !valid.password}">密碼格式為 8～16 位數，至少一個英文字母及一個數字</div>
+              </div>
+              <div class="mb-3">
+                <label for="register-email" class="form-label">Email</label>
+                <div class="field">
+                  <i class="fa-regular fa-envelope"></i>
+                  <input type="email" class="form-control" id="register-email" placeholder="email 須包含 @ 及小數點"
+                         autocomplete="email" v-model="registerForm.email"
+                         :class="fieldClass('email')" @input="touch('email')">
+                </div>
+                <div class="valid-feedback" :class="{'d-block': touched.email && valid.email}">符合規定</div>
+                <div class="invalid-feedback" :class="{'d-block': touched.email && !valid.email}">Email 格式必須包含 @ 及小數點</div>
+              </div>
+              <div class="mb-1">
+                <label for="register-phone" class="form-label">手機</label>
+                <div class="field">
+                  <i class="fa-solid fa-mobile-screen"></i>
+                  <input type="tel" class="form-control" id="register-phone" placeholder="手機格式為 10 位數且為 09 開頭"
+                         autocomplete="tel" inputmode="numeric" maxlength="10" v-model="registerForm.phone"
+                         :class="fieldClass('phone')" @input="touch('phone')">
+                </div>
+                <div class="valid-feedback" :class="{'d-block': touched.phone && valid.phone}">符合規定</div>
+                <div class="invalid-feedback" :class="{'d-block': touched.phone && !valid.phone}">手機格式為 10 位數且為 09 開頭</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <a href="#" class="switch-link" data-bs-toggle="modal" data-bs-target="#login">已有帳號？前往 Login</a>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn-ghost" @click="resetRegister">Reset</button>
+            <button type="button" class="btn-primary-grad" @click="submitRegister">Register</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 主內容 ===== -->
+  <main class="wrap">
+    <section class="hero">
+      <span class="hero-badge"><i class="fa-solid fa-leaf"></i> 今日待辦</span>
+      <h1>{{ title }}</h1>
+      <p>把今天要做的事，一件一件完成。</p>
+      <p class="hint">輸入後按 Enter 新增 · 雙擊任務文字即可編輯</p>
+    </section>
+
+    <!-- 統計卡 -->
+    <section class="stats" aria-label="任務統計">
+      <button type="button" class="stat" :class="{'is-active': status === 'all'}" @click="status = 'all'">
+        <span class="icon icon-all"><i class="fa-solid fa-layer-group"></i></span>
+        <span class="num d-block">{{ todos.length }}</span>
+        <span class="label d-block">全部任務</span>
+      </button>
+      <button type="button" class="stat" :class="{'is-active': status === 'active'}" @click="status = 'active'">
+        <span class="icon icon-active"><i class="fa-solid fa-hourglass-half"></i></span>
+        <span class="num d-block">{{ unComplete }}</span>
+        <span class="label d-block">進行中</span>
+      </button>
+      <button type="button" class="stat" :class="{'is-active': status === 'completed'}" @click="status = 'completed'">
+        <span class="icon icon-done"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="num d-block">{{ completedCount }}</span>
+        <span class="label d-block">已完成</span>
+      </button>
+    </section>
+
+    <!-- 完成進度 -->
+    <section class="progress-card" aria-label="完成進度">
+      <div class="progress-head">
+        <span class="t"><i class="fa-solid fa-chart-simple me-2"></i>完成進度</span>
+        <span class="pct">{{ progress }}%</span>
+      </div>
+      <div class="track" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="任務完成百分比">
+        <div class="fill" :style="{ width: progress + '%' }"></div>
+      </div>
+      <div class="progress-note">{{ progressNote }}</div>
+    </section>
+
+    <!-- 待辦面板 -->
+    <section class="panel" aria-label="待辦事項清單">
+      <form class="add-row" @submit.prevent="addTodo">
+        <div class="add-field">
+          <i class="fa-solid fa-pen"></i>
+          <input type="text" v-model="newTodo" placeholder="新增待辦事項，例如：回覆重要郵件"
+                 aria-label="待辦事項" @keyup.esc="newTodo = ''">
+        </div>
+        <button type="submit" class="btn-add"><i class="fa-solid fa-plus me-1"></i>新增</button>
+      </form>
+
+      <template v-if="todos.length > 0">
+        <div class="tabs" role="tablist" aria-label="篩選任務">
+          <button type="button" role="tab" :aria-selected="status === 'all'"
+                  :class="{active: status === 'all'}" @click="status = 'all'">
+            全部 <span class="count">{{ todos.length }}</span>
+          </button>
+          <button type="button" role="tab" :aria-selected="status === 'active'"
+                  :class="{active: status === 'active'}" @click="status = 'active'">
+            進行中 <span class="count">{{ unComplete }}</span>
+          </button>
+          <button type="button" role="tab" :aria-selected="status === 'completed'"
+                  :class="{active: status === 'completed'}" @click="status = 'completed'">
+            已完成 <span class="count">{{ completedCount }}</span>
+          </button>
+        </div>
+
+        <ul class="todo-list" v-if="filterTodos.length > 0">
+          <li class="todo" v-for="item in filterTodos" :key="item.id" :class="{'is-done': item.completed}">
+            <template v-if="item.id !== cacheItem.id">
+              <input type="checkbox" class="todo-check" v-model="item.completed"
+                     :aria-label="'標記「' + item.title + '」為' + (item.completed ? '未完成' : '已完成')">
+              <span class="todo-title" :class="{completed: item.completed}"
+                    title="雙擊編輯" @dblclick="editTodo(item)">{{ item.title }}</span>
+              <button type="button" class="icon-btn btn-edit" aria-label="編輯任務" title="編輯" @click="editTodo(item)">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" class="icon-btn btn-del" aria-label="刪除任務" title="刪除" @click.prevent="delTodo(item)">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </template>
+            <template v-else>
+              <input type="text" class="edit-input" v-model="cacheTitle" ref="editInput"
+                     aria-label="編輯待辦事項"
+                     @keyup.enter="doneTodo(item)" @keyup.esc="cancelTodo">
+              <span class="edit-actions">
+                <button type="button" class="btn-save" @click="doneTodo(item)">儲存</button>
+                <button type="button" class="btn-cancel" @click="cancelTodo">取消</button>
+              </span>
+            </template>
+          </li>
+        </ul>
+
+        <div class="empty" v-else>
+          <div class="art"><i class="fa-solid fa-mug-hot"></i></div>
+          <h2>{{ status === 'completed' ? '還沒有已完成的任務' : '進行中的任務都完成了' }}</h2>
+          <p>{{ status === 'completed' ? '完成第一件任務後，它會出現在這裡。' : '做得好，先休息一下，或新增下一件事。' }}</p>
+        </div>
+
+        <div class="panel-foot">
+          <span class="remain">還有 <b>{{ unComplete }}</b> 筆任務未完成</span>
+          <button type="button" class="btn-clear" @click.prevent="delAll">
+            <i class="fa-solid fa-trash"></i>清除所有任務
+          </button>
+        </div>
+      </template>
+
+      <div class="empty" v-else>
+        <div class="art"><i class="fa-regular fa-clipboard"></i></div>
+        <h2>目前沒有代辦事項</h2>
+        <p>在上方輸入第一件想完成的事，按「新增」開始。</p>
+      </div>
+    </section>
+
+    <p class="foot-note">小步前進，也是一種完成。</p>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  function notify(options) {
+    if (window.Swal) { window.Swal.fire(options); }
+    else { console.log(options.title, options.text || ''); }
+  }
+
+  function setCookie(cname, cvalue, exdays) {
+    const d = new Date();
+    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+    let expires = "expires=" + d.toUTCString();
+    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+  }
+
+  function getCookie(cname) {
+    let name = cname + "=";
+    let decodedCookie = decodeURIComponent(document.cookie);
+    let ca = decodedCookie.split(';');
+    for (let i = 0; i < ca.length; i++) {
+      let c = ca[i];
+      while (c.charAt(0) == ' ') {
+        c = c.substring(1);
+      }
+      if (c.indexOf(name) == 0) {
+        return c.substring(name.length, c.length);
+      }
+    }
+    return "";
+  }
+
+  const App = {
+    data() {
+      return {
+        title: 'To Do List',
+        todos: [
+          { id: 1, title: "代辦事項01", completed: false }
+        ],
+        newTodo: "",
+        status: "all",
+        cacheTitle: "",
+        cacheItem: {},
+        login_username: "",
+        login_password: "",
+        apiUrl: "http://192.168.10.18:8083",
+        isLogin: localStorage.getItem("t") ? true : false,
+        loginUser: {},
+        registerForm: { username: "", password: "", email: "", phone: "", agree: false },
+        touched: { username: false, password: false, email: false, phone: false }
+      }
+    },
+    methods: {
+      addTodo() {
+        const timestamp = Date.now();
+        const title = this.newTodo.trim();
+        if (!title) return;
+        this.todos.push({ id: timestamp, title: title, completed: false });
+        this.newTodo = "";
+        if (this.status === 'completed') this.status = 'all';
+      },
+      delTodo(todo) {
+        const removeIndex = this.todos.findIndex((item) => todo.id === item.id);
+        if (removeIndex > -1) this.todos.splice(removeIndex, 1);
+      },
+      delAll() {
+        this.todos = [];
+        this.cacheItem = {};
+        this.cacheTitle = "";
+      },
+      editTodo(d) {
+        this.cacheTitle = d.title;
+        this.cacheItem = d;
+        this.$nextTick(() => {
+          const el = this.$refs.editInput;
+          const input = Array.isArray(el) ? el[0] : el;
+          if (input) { input.focus(); input.select(); }
+        });
+      },
+      doneTodo(d) {
+        const title = this.cacheTitle.trim();
+        if (title) d.title = title;
+        this.cacheTitle = "";
+        this.cacheItem = {};
+      },
+      cancelTodo() {
+        this.cacheTitle = "";
+        this.cacheItem = {};
+      },
+      touch(field) { this.touched[field] = true; },
+      fieldClass(field) {
+        if (!this.touched[field]) return '';
+        return this.valid[field] ? 'is-valid' : 'is-invalid';
+      },
+      resetRegister() {
+        this.registerForm = { username: "", password: "", email: "", phone: "", agree: false };
+        this.touched = { username: false, password: false, email: false, phone: false };
+      },
+      submitRegister() {
+        Object.keys(this.touched).forEach(k => this.touched[k] = true);
+        const allValid = Object.values(this.valid).every(Boolean);
+        if (!allValid) {
+          notify({ title: "資料格式不正確", text: "請檢查紅色提示的欄位後再試一次。", icon: "warning" });
+          return;
+        }
+        if (!this.registerForm.agree) {
+          notify({ title: "尚未同意條款", text: "請先勾選同意會員條款與協議。", icon: "warning" });
+          return;
+        }
+        notify({ title: "表單格式正確", text: "註冊 API 尚未串接，資料未送出。", icon: "info" });
+      },
+      login() {
+        if (!window.axios) {
+          notify({ title: "登入失敗", text: "連線元件尚未載入，請重新整理頁面後再試。", icon: "error" });
+          return;
+        }
+        const _this = this;
+        const loginData = {
+          username: this.login_username,
+          password: this.login_password
+        };
+        axios.post(`${this.apiUrl}/member/login`, loginData)
+          .then(function (res) {
+            const token = res.data.members.token;
+            if (!token) {
+              notify({ title: "未取得憑證", text: "登入失敗，未取得憑證", icon: "error" });
+              return;
+            }
+            localStorage.setItem("t", token);
+            if (window.bootstrap) {
+              const modalEl = document.getElementById("login");
+              const modal = bootstrap.Modal.getInstance(modalEl);
+              if (modal) modal.hide();
+            }
+            notify({ title: "登入成功", icon: "success" });
+            _this.login_username = "";
+            _this.login_password = "";
+            _this.isLogin = true;
+            _this.loginUser = res.data.members;
+          })
+          .catch(function (error) {
+            console.log(error);
+            notify({ title: "登入失敗", text: "請確認帳號密碼，或稍後再試。", icon: "error" });
+          });
+      },
+      logout() {
+        localStorage.removeItem("t");
+        setCookie("t", "", -1);
+        this.isLogin = false;
+        this.loginUser = {};
+        notify({ title: "已登出", icon: "success", timer: 1400, showConfirmButton: false });
+      },
+      checkLogin() {
+        const _this = this;
+        const token = localStorage.getItem("t");
+        if (!token || !window.axios) return;
+        axios.get(`${this.apiUrl}/member/checkToken`, {
+          headers: {
+            'Auth-Token': token,
+            'Content-Type': 'application/json'
+          }
+        })
+          .then(res => {
+            _this.loginUser = res.data.user;
+            _this.isLogin = true;
+          })
+          .catch(function (e) {
+            console.log(e);
+            if (e.response && e.response.status === 401) {
+              _this.isLogin = false;
+              _this.loginUser = {};
+              setCookie("t", "", -1);
+              localStorage.removeItem("t");
+              notify({ title: "Error", text: "登入狀態失效，請重新登入", icon: "error" });
+            }
+          });
+      }
+    },
+    computed: {
+      unComplete() {
+        return this.todos.filter((item) => item.completed == false).length;
+      },
+      completedCount() {
+        return this.todos.filter((item) => item.completed === true).length;
+      },
+      progress() {
+        if (this.todos.length === 0) return 0;
+        return Math.round((this.completedCount / this.todos.length) * 100);
+      },
+      progressNote() {
+        if (this.todos.length === 0) return "新增第一件任務，開始今天的進度。";
+        if (this.progress === 100) return "全部完成了，太棒了！";
+        if (this.progress >= 50) return "已經完成一半以上，繼續保持。";
+        return "已完成 " + this.completedCount + " / " + this.todos.length + " 件任務。";
+      },
+      valid() {
+        const f = this.registerForm;
+        return {
+          username: f.username.trim().length >= 2 && f.username.trim().length <= 8,
+          password: f.password.length >= 8 && f.password.length <= 16 && /[A-Za-z]/.test(f.password) && /\d/.test(f.password),
+          email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()),
+          phone: /^09\d{8}$/.test(f.phone.trim())
+        };
+      },
+      filterTodos() {
+        if (this.status == 'all') {
+          return this.todos;
+        } else if (this.status == 'active') {
+          return this.todos.filter((item) => item.completed === false);
+        } else if (this.status == 'completed') {
+          return this.todos.filter((item) => item.completed === true);
+        }
+        return this.todos;
+      }
+    },
+    mounted() {
+      const boot = document.getElementById('boot');
+      if (boot) boot.remove();
+      this.checkLogin();
+    }
+  };
+
+  if (window.Vue) {
+    Vue.createApp(App).mount('#app');
+  } else {
+    const spinner = document.getElementById('bootSpinner');
+    const title = document.getElementById('bootTitle');
+    const text = document.getElementById('bootText');
+    if (spinner) spinner.style.display = 'none';
+    if (title) title.textContent = '載入未完成';
+    if (text) text.textContent = '頁面元件未能載入，請確認網路後重新整理頁面。';
+  }
+</script>
+</body>
+</html>
