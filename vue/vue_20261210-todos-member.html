@@ -224,7 +224,7 @@
             </div>
         </section>
 
-        <section class="container py-5">
+        <section class="container py-5" v-if="isLogin">
 
             <div class="display-2 text-center fw-bold">{{ title }}</div>
             <div class="row">
@@ -290,6 +290,14 @@
 
             </div>
         </section>
+
+        <div class="container py-5" v-else>
+            <div class="text-center py-5">
+                <i class="fa-solid fa-lock fa-5x text-danger"></i>
+                <div class="h2 fw-bold mt-4 text-danger">請先登入會員</div>
+                <p class="h4 text-secondary">登入後即可使用待辦事項管理功能</p>
+            </div>
+        </div>
     </div>
 
     <script src="../js/bootstrap.min.js"></script>
