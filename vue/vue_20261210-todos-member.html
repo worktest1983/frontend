@@ -75,8 +75,9 @@
                                 <span class="text-warning fw-bold me-3">
                                     <i class="fa-regular fa-user"></i> {{ loginUser.username }}
                                 </span>
-                                <button class="btn btn-danger">Logout <i
-                                        class="fa-solid fa-right-from-bracket"></i></button>
+                                <button class="btn btn-danger" @click="logout">
+                                    Logout <i class="fa-solid fa-right-from-bracket"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -409,7 +410,7 @@
                             }
 
                             // 儲存到cookie
-                            // setCookie("t", token, 7);
+                            setCookie("t", token, 7);
 
                             // 儲存到localStorage
                             localStorage.setItem("t", token);
@@ -446,7 +447,7 @@
 
                     if (!token) return;
 
-                    axios.get(`${this.apiUrl}/member/checkToken`, {
+                    axios.get(`${_this.apiUrl}/member/checkToken`, {
                         headers: {
                             'Auth-Token': token,
                             'Content-Type': 'application/json'
@@ -461,6 +462,8 @@
                             if (e.response.status === 401) {
                                 _this.isLogin = false;
                                 _this.loginUser = {};
+
+                                // 清除TOKEN
                                 setCookie("t", "", -1);
                                 localStorage.removeItem("t");
 
@@ -474,7 +477,56 @@
                         .finally(function () {
                             // always executed
                         });
+                },
+                logout() {
+                    const _this = this;
+
+                    Swal.fire({
+                        title: "確認登出",
+                        showDenyButton: false,
+                        showCancelButton: true,
+                        confirmButtonText: "確認",
+                        denyButtonText: `Don't save`,
+                        icon: "question"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // 取得登入憑證
+                            const token = getCookie("t");
+
+                            axios.post(`${_this.apiUrl}/member/logout`, {}, {
+                                headers: {
+                                    'Auth-Token': token,
+                                    'Content-Type': 'application/json'
+                                }
+                            })
+                                .then(res => {
+                                    console.log("logout", res);
+
+                                    _this.isLogin = false;
+                                    _this.loginUser = {};
+
+                                    // 清除TOKEN
+                                    setCookie("t", "", -1);
+                                    localStorage.removeItem("t");
+
+                                    Swal.fire("已登出!", "", "success");
+                                })
+                                .catch(function (e) {
+                                    console.log(e);
+                                    Swal.fire({
+                                        title: "登出失敗!",
+                                        text: "請檢查伺服器連線狀態",
+                                        icon: "error"
+                                    });
+                                })
+                                .finally(function () {
+                                    // always executed
+                                });
+                        }
+                        else if (result.isDenied) return;
+                    });
                 }
+
             },
             computed: {
                 unComplete() {
