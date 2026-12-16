@@ -2,28 +2,30 @@
 
 ### FRONTEND DEVELOPMENT · LEARNING JOURNEY
 
-> 從前端開發出發，持續探索全端技術，透過實作累積經驗，打造兼具使用者體驗與技術整合能力的網頁應用。
+> 從前端專業出發，延伸後端開發與 API 整合能力，透過實際專案累積經驗，逐步建立完整的全端開發技能。
 
 ---
 
 ## 📌 About This Repository｜專案簡介
 
-本 Repository 紀錄 2026 年 9 月至 12 月期間的技術學習歷程與實作作品，內容涵蓋前端網頁開發、SPA 單頁式網站、Vue.js 應用，以及 Python、Flask API 等全端技術整合。
+本 Repository 紀錄 2026 年 9 月至 12 月期間的技術學習歷程與專題實作成果，內容涵蓋前端網頁開發、SPA 單頁式網站、Vue.js 應用，以及 Python、Flask、PHP 等全端相關技術。
 
-原本具備前端網頁開發經驗，熟悉 HTML、CSS、JavaScript、jQuery 與 Vue.js。本階段進一步延伸學習 Python、PHP、Flask、RESTful API 與 Postman，透過實際專案練習前後端資料交換、API 串接與 CRUD 資料操作。
+原本具備前端工程師的開發經驗，熟悉 HTML5、CSS3、JavaScript、jQuery、Vue.js、Bootstrap 等前端技術，同時具備 RESTful API、JSON、Postman、CRUD 與 HTTP Methods 等應用基礎。
 
-本作品集不僅呈現網頁視覺與互動設計，也記錄從前端開發逐步延伸至後端應用與 API 整合的學習成果。
+本階段進一步將學習重心延伸至 Python、Flask 與 PHP，透過 Vue.js To Do List 與 CRUD ERP System 等專題，實際練習 Flask API 串接、前後端資料交換與資料操作流程。
 
-### Learning Technologies｜技術學習範圍
+本作品集除了呈現既有的前端開發能力，也記錄從前端技術延伸至後端程式設計與全端整合的成長歷程。
+
+### Learning Technologies｜技術應用範圍
 
 | 技術領域 | 使用技術 |
 |---|---|
 | Frontend Development | HTML5、CSS3、JavaScript |
 | Framework / Library | Bootstrap 5、jQuery、Vue.js |
-| Website Architecture | SPA（Single Page Application） |
-| Responsive Design | RWD、Flexbox、CSS Grid |
+| Website Architecture | SPA、RWD、Flexbox、CSS Grid |
 | Backend Development | Python、Flask、PHP |
-| API Development & Testing | RESTful API、Postman、JSON |
+| API Development | RESTful API、JSON、HTTP Methods |
+| API Testing | Postman |
 | Data Operations | CRUD、GET、POST、PATCH、DELETE |
 | Development Tools | Git、GitHub、AI-Assisted Development |
 
@@ -31,7 +33,7 @@
 
 ## 🧩 Technical Architecture｜技術應用架構
 
-透過前端介面、API 串接與後端服務的整合，逐步建立全端開發的基礎概念。
+以既有前端開發能力為基礎，結合原本具備的 API 與資料操作知識，進一步學習 Python、Flask 與 PHP 等後端技術，逐步建立前後端整合的開發能力。
 
 ```text
 ┌──────────────────────────────────────┐
@@ -40,16 +42,18 @@
 │   HTML5 / CSS3 / JavaScript          │
 │   Bootstrap / jQuery / Vue.js        │
 │                                      │
-│   UI Design / RWD / User Interaction │
+│   UI Design / RWD / SPA              │
 └──────────────────┬───────────────────┘
                    │
                    ▼
 ┌──────────────────────────────────────┐
 │       API Integration & Testing      │
 │                                      │
-│   RESTful API / JSON / CRUD          │
-│   GET / POST / PATCH / DELETE        │
-│   Postman                            │
+│   RESTful API / JSON / HTTP Methods  │
+│   CRUD / Postman                     │
+│                                      │
+│   API Request / Response             │
+│   Frontend-Backend Integration       │
 └──────────────────┬───────────────────┘
                    │
                    ▼
@@ -72,7 +76,9 @@
 
 **Project Overview**
 
-使用 Vue.js 建立互動式待辦事項管理系統，透過 Flask API 串接前後端資料，實作待辦事項 CRUD 操作，並搭配 Postman 進行 API 測試。
+使用 Vue.js 建立互動式待辦事項管理系統，透過 Flask API 串接前後端資料，實作待辦事項 CRUD 操作，並運用 Postman 進行 API 請求與回應測試。
+
+本專題著重於 Vue.js 前端應用與 Flask API 的整合，將既有的前端及 API 技術應用於實際專案。
 
 **Core Features**
 
@@ -87,7 +93,7 @@
 
 **Technologies**
 
-`Vue.js` `JavaScript` `HTML5` `CSS3` `Python` `Flask API` `RESTful API` `Postman`
+`Vue.js` `JavaScript` `HTML5` `CSS3` `Python` `Flask API` `RESTful API` `JSON` `Postman` `CRUD`
 
 ---
 
@@ -98,6 +104,8 @@
 **Project Overview**
 
 以企業級 ERP 系統為設計方向，建立產品建檔與管理介面，透過 Flask API 串接前後端資料，實作 CRUD 資料操作，並使用 Postman 測試 API 請求與回應。
+
+本專題結合既有的前端開發、Bootstrap 排版、API 與 CRUD 知識，進一步練習 Flask API 的實際整合應用。
 
 **Core Features**
 
@@ -113,7 +121,7 @@
 
 **Technologies**
 
-`HTML5` `CSS3` `JavaScript` `jQuery` `Bootstrap 5` `Python` `Flask API` `RESTful API` `Postman`
+`HTML5` `CSS3` `JavaScript` `jQuery` `Bootstrap 5` `Python` `Flask API` `RESTful API` `JSON` `Postman` `CRUD`
 
 ---
 
@@ -197,57 +205,97 @@
 
 ## 📚 Learning Journey｜學習歷程
 
+本階段的學習並非從零開始建立前端能力，而是以既有的前端技術與 API 應用基礎為起點，逐步拓展後端程式設計與前後端整合能力。
+
 | 階段 | 學習主題 | 技術與實作內容 |
 |---|---|---|
-| 01 | HTML / CSS 基礎 | HTML5、CSS3、網頁結構與版面設計 |
-| 02 | 響應式網頁設計 | Bootstrap、Grid、Flexbox、RWD |
-| 03 | JavaScript 應用 | DOM、事件處理、Array Methods、Open Data |
-| 04 | 前端框架與 SPA | Vue.js、資料綁定、單頁式網站架構 |
-| 05 | Python 與 API 整合 | Python、Flask、RESTful API、Postman、CRUD |
-| 06 | 全端技術延伸 | PHP、後端基礎與前後端整合概念 |
+| 01 | Frontend Development | HTML5、CSS3、JavaScript、jQuery |
+| 02 | Framework & Responsive Design | Vue.js、Bootstrap、RWD、Flexbox、CSS Grid |
+| 03 | Website Architecture | SPA 單頁式網站架構與互動設計 |
+| 04 | API Application | RESTful API、JSON、HTTP Methods、Postman、CRUD 應用 |
+| 05 | Python & Flask | Python 基礎語法、Flask API 與前後端資料串接 |
+| 06 | PHP & Full-Stack | PHP 基礎語法、後端開發與全端整合概念 |
 
 ---
 
 ## 🎯 Future Development｜未來學習方向
 
-持續深化前端開發能力，並逐步建立完整的全端開發技能。
+持續深化既有前端開發能力，並將學習重心放在後端程式設計、資料庫與完整的全端應用開發。
 
 - **Frontend：** 深入 Vue.js 應用、JavaScript 非同步處理與元件化開發。
 - **Backend：** 持續學習 Python、Flask 與 PHP 後端程式設計。
-- **API Integration：** 深入 RESTful API 設計、資料交換與錯誤處理。
 - **Database：** 學習資料庫設計、SQL 與資料 CRUD 操作。
-- **Testing：** 熟悉 Postman API 測試與除錯流程。
+- **API Integration：** 深化 Flask API 串接、資料交換與錯誤處理。
+- **Testing：** 將既有 Postman 使用經驗應用於更完整的 API 測試流程。
 - **Full-Stack Development：** 建立前後端整合與完整應用程式開發能力。
 
 ---
 
 ## 📊 Professional Skills Growth｜專業技能成長
 
-本階段以既有前端開發能力為基礎，逐步拓展後端開發、API 串接與資料操作技能。
+以既有前端開發與 API 應用能力為基礎，進一步拓展 Python、Flask 與 PHP 等後端技術。
 
-以下進度條為個人技術熟悉度的**自我評估參考值**，並非正式測驗成績或實際專案完成率。
+本章節將技能分為三個層次：
+
+- **既有專業能力：** 原本已具備的技術知識與開發經驗。
+- **延伸應用能力：** 將既有技術應用於不同專案或整合情境。
+- **新增學習能力：** 本階段進一步學習的後端技術。
 
 ### 01. Technical Skills Assessment｜技術能力評估
 
-| 技術項目 | 能力分類 | 熟悉度 |
-|---|---|---:|
-| HTML5 | 既有專業技能 | 100% |
-| CSS3 | 既有專業技能 | 100% |
-| JavaScript | 既有專業技能 | 85% |
-| jQuery | 既有專業技能 | 85% |
-| Vue.js | 既有專業技能 | 80% |
-| Bootstrap 5 | 既有應用技能 | 80% |
-| SPA Architecture | 既有應用技能 | 80% |
-| Python | 新增學習技能 | 45% |
-| Flask API | 新增學習技能 | 60% |
-| RESTful API | 既有專業技能 | 65% |
-| Postman | 既有應用技能 | 65% |
-| CRUD | 新增學習技能 | 70% |
-| PHP | 新增學習技能 | 35% |
+#### Frontend Development｜前端開發
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| HTML5 | 網頁結構、語意化標籤與表單設計 | 既有專業 | 90% |
+| CSS3 | 網頁樣式、排版、動畫與視覺設計 | 既有專業 | 90% |
+| JavaScript | DOM 操作、事件處理與資料處理 | 既有專業 | 85% |
+| jQuery | DOM 操作、事件綁定與 AJAX 應用 | 既有專業 | 85% |
+
+#### Framework & Library｜框架與函式庫
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| Vue.js | 資料綁定、元件應用與動態畫面渲染 | 既有專業 | 80% |
+| Bootstrap 5 | Grid 系統、響應式版面與 UI 元件 | 既有專業 | 80% |
+
+#### Website Architecture｜網站架構與響應式設計
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| SPA | 單頁式網站架構與區塊導覽設計 | 延伸應用 | 80% |
+| RWD | 響應式網頁設計與跨裝置版面調整 | 既有專業 | 85% |
+| Flexbox / Grid | CSS 彈性盒模型與網格排版 | 既有專業 | 85% |
+
+#### Backend Development｜後端開發
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| Python | 基礎語法、資料處理與程式邏輯 | 新增學習 | 45% |
+| Flask | Python Web Framework 與 API 服務應用 | 新增學習 | 60% |
+| PHP | 基礎語法與後端程式設計 | 新增學習 | 35% |
+
+#### API Development & Testing｜API 開發與測試
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| RESTful API | API 設計、請求與回應概念 | 既有專業 | 80% |
+| JSON | 前後端資料交換格式與資料解析 | 既有專業 | 80% |
+| Postman | API 請求測試、參數設定與回應檢查 | 既有專業 | 80% |
+
+#### Data Operations｜資料操作
+
+| 技術項目 | 技術說明 | 能力分類 | 熟悉度 |
+|---|---|---|---:|
+| CRUD | Create、Read、Update、Delete 資料操作 | 既有專業 | 80% |
+| HTTP Methods | GET、POST、PATCH、DELETE 等請求方法 | 既有專業 | 80% |
+| API Integration | 前端介面與 Flask API 資料串接 | 延伸應用 | 65% |
 
 ### 02. Skill Progress｜技能熟悉度進度條
 
-**Frontend Development｜前端開發**
+以下進度條呈現各項技術目前的自我評估熟悉程度。
+
+#### Frontend Development｜前端開發
 
 | 技術項目 | 熟悉度 |
 |---|---|
@@ -255,43 +303,66 @@
 | CSS3 | `█████████░` 90% |
 | JavaScript | `████████▌░` 85% |
 | jQuery | `████████▌░` 85% |
+
+#### Framework & Library｜框架與函式庫
+
+| 技術項目 | 熟悉度 |
+|---|---|
 | Vue.js | `████████░░` 80% |
 | Bootstrap 5 | `████████░░` 80% |
-| SPA Architecture | `████████░░` 80% |
 
-**Backend Development｜後端開發**
+#### Website Architecture｜網站架構
+
+| 技術項目 | 熟悉度 |
+|---|---|
+| SPA | `████████░░` 80% |
+| RWD | `████████▌░` 85% |
+| Flexbox / Grid | `████████▌░` 85% |
+
+#### Backend Development｜後端開發
 
 | 技術項目 | 熟悉度 |
 |---|---|
 | Python | `████▌░░░░░` 45% |
-| Flask API | `██████░░░░` 60% |
+| Flask | `██████░░░░` 60% |
 | PHP | `███▌░░░░░░` 35% |
 
-**API & Data Integration｜API 與資料整合**
+#### API Development & Testing｜API 開發與測試
 
 | 技術項目 | 熟悉度 |
 |---|---|
-| RESTful API | `██████▌░░░` 65% |
-| Postman | `██████▌░░░` 65% |
-| CRUD | `███████░░░` 70% |
+| RESTful API | `████████░░` 80% |
+| JSON | `████████░░` 80% |
+| Postman | `████████░░` 80% |
+
+#### Data Operations｜資料操作
+
+| 技術項目 | 熟悉度 |
+|---|---|
+| CRUD | `████████░░` 80% |
+| HTTP Methods | `████████░░` 80% |
+| API Integration | `██████▌░░░` 65% |
 
 ### 03. Skill Growth｜能力成長方向
 
-| 技術領域 | 既有能力 | 本階段延伸與學習 |
+| 技術領域 | 既有能力 | 本階段成長重點 |
 |---|---|---|
-| Frontend | HTML、CSS、JavaScript、jQuery、Vue.js | SPA 架構、Bootstrap 5、RWD 整合 |
-| Backend | 前端開發基礎 | Python、Flask、PHP |
-| API | 前端資料處理概念 | RESTful API、JSON、Postman |
-| Data Operations | JavaScript 資料操作 | CRUD、API 資料交換 |
-| Integration | 前端介面開發 | Flask API 前後端串接 |
+| Frontend | HTML、CSS、JavaScript、jQuery | 持續深化前端實作 |
+| Framework | Vue.js、Bootstrap | 專案整合與應用 |
+| Website Architecture | SPA、RWD | 單頁式網站與響應式設計 |
+| API | RESTful API、JSON、Postman | Flask API 實際串接應用 |
+| Data Operations | CRUD、HTTP Methods | 前後端資料操作整合 |
+| Backend | — | Python、Flask、PHP |
 
 ### 04. Growth Summary｜成長總結
 
-從原有的前端網頁開發經驗出發，本階段進一步將學習範圍延伸至後端程式設計、API 開發與資料操作。
+從原有的前端工程師專業背景出發，已具備前端網頁開發、框架應用、響應式設計，以及 RESTful API、JSON、Postman 與 CRUD 等技術基礎。
 
-透過 Vue.js To Do List 與 CRUD ERP System 等實作專案，實際練習 Flask API 串接、RESTful API 概念、Postman 測試及 CRUD 資料操作流程。
+本階段進一步將學習重心延伸至 Python、Flask 與 PHP，並透過 Vue.js To Do List 與 CRUD ERP System 等實作專案，將既有的 API 知識應用於 Flask API 前後端串接與資料整合。
 
-未來將持續深化 Python、PHP、資料庫與後端開發能力，逐步建立獨立完成前後端整合應用的能力。
+未來將持續深化後端程式設計、資料庫應用與全端開發能力，逐步建立獨立規劃及實作完整前後端應用系統的能力。
+
+> **Assessment Note：** 以上熟悉度為個人自我評估參考值，主要呈現目前技術掌握程度，並非正式能力測驗結果或專案完成率。
 
 ---
 
