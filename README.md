@@ -231,17 +231,17 @@
 
 | 技術項目 | 能力分類 | 熟悉度 |
 |---|---|---:|
-| HTML5 | 既有專業技能 | 90% |
-| CSS3 | 既有專業技能 | 90% |
+| HTML5 | 既有專業技能 | 100% |
+| CSS3 | 既有專業技能 | 100% |
 | JavaScript | 既有專業技能 | 85% |
 | jQuery | 既有專業技能 | 85% |
 | Vue.js | 既有專業技能 | 80% |
-| Bootstrap 5 | 延伸應用技能 | 80% |
-| SPA Architecture | 延伸應用技能 | 80% |
+| Bootstrap 5 | 既有應用技能 | 80% |
+| SPA Architecture | 既有應用技能 | 80% |
 | Python | 新增學習技能 | 45% |
 | Flask API | 新增學習技能 | 60% |
-| RESTful API | 新增學習技能 | 65% |
-| Postman | 新增學習技能 | 65% |
+| RESTful API | 既有專業技能 | 65% |
+| Postman | 既有應用技能 | 65% |
 | CRUD | 新增學習技能 | 70% |
 | PHP | 新增學習技能 | 35% |
 
