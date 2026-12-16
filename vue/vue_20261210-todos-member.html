@@ -180,29 +180,29 @@
                                 </div>
                                 <div class="col-6">
                                     <div class="mb-3">
-                                        <label for="username" class="form-label">帳號</label>
+                                        <label for="regUsername" class="form-label">帳號</label>
                                         <input type="text" 
                                             class="form-control form-control-lg"
-                                            :class="{'is-vaild': flagUsername, 'is-invaild': !flagUsername}"
-                                            id="username"
+                                            :class="{'is-vaild': flagUsername, 'is-invalid': !flagUsername}"
+                                            id="regUsername"
                                             placeholder="輸入2~8字元"
                                             v-model="regUsername">
                                         <div class="valid-feedback">符合規定</div>
                                         <div class="invalid-feedback">帳號格式為2-8位數</div>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">密碼</label>
+                                        <label for="regPassword" class="form-label">密碼</label>
                                         <input type="text"
                                             class="form-control form-control-lg"
-                                            :class="{'is-vaild': flagPwd, 'is-invaild': !flagPwd}"
-                                            id="password"
+                                            :class="{'is-vaild': flagPwd, 'is-invalid': !flagPwd}"
+                                            id="regPassword"
                                             placeholder="密碼長度8~16,至少一個英文字母及一個數字"
                                             v-model="regPwd">
                                         <div class="valid-feedback">符合規定</div>
                                         <div class="invalid-feedback">密碼格式為8-16位數,至少一個英文字母及一個數字</div>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="phone" class="form-label">Email</label>
+                                        <label for="email" class="form-label">Email</label>
                                         <input type="email" class="form-control form-control-lg" id="email"
                                             placeholder="email須包含@及小數點" v-model="regEmail">
                                         <div class="valid-feedback">符合規定</div>
